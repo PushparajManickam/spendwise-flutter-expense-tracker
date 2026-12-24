@@ -1,0 +1,97 @@
+# Testing plan
+
+How SpendWise proves that it works. One idea is behind everything here: **test each thing at the lowest level that can prove it.** A rule about months needs no screen. A test without a screen is faster, and it says more clearly what is broken.
+
+## Levels
+
+| Level | Proves | How |
+|---|---|---|
+| Unit | Calculations and rules | Plain Dart, no Flutter |
+| Database | Tables refuse wrong rows, queries add up correctly, migrations keep the data | Real SQLite in memory |
+| Repository | An entity is saved and read back unchanged, and an error becomes the right `Failure` | Real SQLite in memory |
+| BLoC | The right states follow each action | `bloc_test` with small fakes |
+| Widget | A page shows each state, sends the right action, and is usable with a screen reader | `flutter_test` |
+| Integration | The most important paths work from the button to the database | `integration_test` on an emulator or a phone |
+
+The database is never replaced by a fake. A fake database would accept rows that the real one refuses, so such a test would prove nothing.
+
+## The scenarios from the brief
+
+| Scenario | What is checked | Levels | When |
+|---|---|---|---|
+| Adding income | Balance and monthly income rise by the amount | Unit, repository, integration | M4 |
+| Adding expenses | Balance falls, spending rises. A refund does the opposite | Unit, repository, integration | M4 |
+| Editing transactions | Any field changes, the type too. Balances are as if the entry had always been like that | Database, repository | M4 |
+| Deleting transactions | The effect is gone. Undo brings back the same entry, with photos | Repository, BLoC, widget | M4 |
+| Transferring money | Two balances change, no total changes | Database, repository | M4 |
+| Budget calculations | Limits by month, 80% and 100%, refunds, month start days | Unit, database | M5 |
+| Recurring payments | No entry twice, none missing, month ends, leap years, wrong clock | Unit, database | M5 |
+| Monthly reports | Every figure equals the sum of its entries. First and last day of the month | Unit, database | M5 |
+| Offline operation | The app has no internet permission, and the integration test runs in flight mode | Integration, check of the release file | M4, M6 |
+| Database migrations | Every old version can become the newest, with all data | Database | M5 |
+
+Each rule in the [requirements](requirements.md) gets at least one test. Its name starts with the ID, for example `B3: undo brings back the photos`. Searching for `B3` then shows what is tested.
+
+## Money
+
+Three kinds of tests protect the calculations:
+
+1. **Known answers.** Small examples that a person can check, for example: an opening balance of ₹1,000, an expense of ₹250 and a refund of ₹50 leave ₹800.
+2. **A second calculation.** Random entries are added, changed and deleted, thousands of times. A very simple loop in the test calculates the balances again, without the app's code. Both must agree. The random numbers start from a fixed value, so a failure can be repeated.
+3. **Rules that always hold.** Total balance = all opening balances + income − spending. A transfer never changes the total.
+
+## Time
+
+No rule reads the clock by itself. It receives the current time, and a test can choose it: the 31st, a leap year, New Year's Eve, a clock that was moved back. Without this, some tests would only fail on the last day of a month.
+
+## Migrations
+
+Drift stores the structure of every version in the repository. The tests start with an old version, fill it with rows, migrate it, and compare the result with a new database. Then they check balances, photos and settings. This runs for every pair of old and new version.
+
+## Accessibility and texts
+
+- Flutter's own checks for contrast, labels and touch areas run on every page, in light and dark theme.
+- Every page is also drawn with 200% text on a narrow screen. Text that does not fit makes the test fail.
+- A test language puts brackets around every text. A text without brackets on a page was written directly in the code.
+
+## Structure
+
+A small test reads the imports of all files and compares them with the [import rules](architecture.md#folders). Nobody has to remember them.
+
+## Before a milestone is finished
+
+```bash
+flutter analyze
+```
+
+```bash
+flutter test
+```
+
+With FVM, both start with `fvm`, for example `fvm flutter test`. A milestone is finished when both pass without errors or important warnings, and the progress tracker lists what was run.
+
+## What these tests cannot show
+
+A computer has no fingerprint reader, no camera and no battery saver. These points are checked by hand on a real phone, before each release:
+
+| Point | When |
+|---|---|
+| Take a photo, choose one from the gallery, open an entry without its photo file | M4 |
+| A reminder arrives, also after a restart of the phone and with the app closed | M5 |
+| Budget warning as a notification | M5 |
+| Fingerprint and face, right and wrong | M6 |
+| Recent-apps view and lock screen hide the content | M6 |
+| Backup saved to the phone and to a cloud folder, then restored on a second phone | M6 |
+| TalkBack through the main path: add, find, edit, delete | M4, M6 |
+| [Speed limits](requirements.md#speed-limits) with 10,000 entries | M6 |
+
+## What was already tried
+
+For the architecture, two throwaway projects were built and tested. They are not in this repository.
+
+| Project | Result |
+|---|---|
+| Database: tables, queries, budgets, recurring entries, migration, backup and restore | 91 tests passed ([details](database-design.md#what-was-tested)) |
+| One complete path with the planned packages: form, Cubit, use case, repository, SQLite, list | 16 tests passed ([details](architecture.md#what-was-tried-out)) |
+
+These tests become the first ones of the app in M3 to M5.

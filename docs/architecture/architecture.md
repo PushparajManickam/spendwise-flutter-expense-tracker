@@ -1,0 +1,341 @@
+# Architecture
+
+How SpendWise is built, and why. This is the first document to read. The others go deeper:
+
+| Document | Question it answers |
+|---|---|
+| [Requirements](requirements.md) | What must the app do? |
+| [Domain model](domain-model.md) | Which words, rules, repositories and use cases are there? |
+| [Database design](database-design.md) | How is the data stored and protected? |
+| [Packages](packages.md) | Which packages are used, and why? |
+| [Security and backup](security-and-backup.md) | How is private data kept safe, and how does it survive a lost phone? |
+| [Testing plan](testing-plan.md) | How do we know that it works? |
+
+## The idea in one picture
+
+```mermaid
+flowchart TB
+  subgraph presentation["Presentation: what the user sees"]
+    page["Page and widgets"] --> bloc["BLoC or Cubit"]
+  end
+  subgraph domain["Domain: words and rules, plain Dart"]
+    usecase["Use case"] --> repo["Repository interface"]
+    entity["Entities and value objects"]
+  end
+  subgraph data["Data: how it is stored"]
+    impl["Repository with Drift"] --> db[("SQLite")]
+  end
+  bloc --> usecase
+  bloc -->|"simple reads"| repo
+  impl -.->|"implements"| repo
+```
+
+| Layer | Contains | Must not know |
+|---|---|---|
+| Presentation | Pages, widgets, BLoCs | SQL, Drift, plugins |
+| Domain | Entities, value objects, repository interfaces, use cases | Flutter, Drift, any other layer |
+| Data | Repositories with Drift, mappers from table rows to entities | Widgets and BLoCs |
+
+The important arrow is the dotted one. The data layer depends on the domain, not the other way round. So a rule about money can be tested without a screen and without a database, and the database could be replaced without touching a rule.
+
+**What it costs:** more files, and a mapper between table row and entity. For a list of notes that would be too much. Here it pays off, because the rules about balances, months and budgets are the difficult part of the app.
+
+## Folders
+
+```text
+lib/
+  main.dart            Starts the app. One line
+  bootstrap.dart       Opens the database, connects the parts, handles unexpected errors
+  injection.dart       Says which class stands behind which interface
+  app.dart             Theme, language, router
+  core/                Used by several features
+    constants/         Limits, such as the largest amount
+    database/        * Tables, queries, migrations, translation of database errors
+    errors/            Result and Failure
+    extensions/        Short access to theme and texts
+    helpers/           Amounts and dates as text
+    routing/           All routes, and the frame with the navigation
+    services/          Interfaces for plugins, each with its implementation
+    theme/             Colours, text styles, distances
+    utils/             Clock and id generator
+  features/
+    transactions/      Every feature has the same three folders:
+      data/              repository with Drift, mapper
+      domain/            entities, repository interface, use cases
+      presentation/      pages, widgets, BLoCs
+    accounts/  budgets/  categories/  dashboard/  goals/  recurring/  reports/  settings/
+    security/        * App lock
+    backup/          * Backup, restore, export, import
+  l10n/              * All texts
+  shared/
+    models/            Money, CalendarDate, YearMonth, DateRange
+    widgets/           Reusable parts of the design system
+```
+
+The structure is the one from the project brief. The four folders marked with `*` are additions:
+
+| Added | Reason |
+|---|---|
+| `core/database/` | Balances and reports join the tables of several features, and Drift has one database class for all of them |
+| `features/security/`, `features/backup/` | Together with `settings` they would form one large feature with three jobs |
+| `l10n/` | Flutter's own tool creates the texts there |
+
+A folder is created when it gets its first file. Empty folders would only suggest work that is not done.
+
+**Import rules**, checked by a test:
+
+1. `domain/` and `shared/models/` import neither Flutter nor Drift.
+2. Only `core/database/` and `data/` import Drift.
+3. A feature may use the `domain/` and the `presentation/widgets/` of another feature, for example the category picker. It never uses its `data/`, pages or BLoCs.
+4. `core/` knows no feature. One file is excepted: the route table has to name the pages.
+5. Each plugin is imported in exactly one file.
+
+## Important files
+
+The most important files and their single job. All of them follow in M3 and M4.
+
+| File | Job |
+|---|---|
+| `bootstrap.dart` | The start, step by step ([below](#start-of-the-app)) |
+| `injection.dart` | The only list of "this interface, that class" |
+| `core/database/tables.drift` | The tables from the [database design](database-design.md) |
+| `core/database/queries.drift` | All queries with sums and joins. Drift checks them while building |
+| `core/database/app_database.dart` | Version number, migrations, connection settings, `watchTogether` |
+| `core/database/guard.dart` | Turns a database error into a `Failure`. No other file knows SQLite's error codes |
+| `core/errors/result.dart`, `failure.dart` | The two types every write returns |
+| `core/errors/failure_text.dart` | One text for each `Failure`. Only the texts for wrong fields are in the forms |
+| `core/routing/app_router.dart` | All routes |
+| `shared/models/money.dart` | Amounts, and reading a typed amount |
+| `shared/models/year_month.dart` | When a month starts and ends |
+| `features/transactions/domain/transaction.dart` | The entity |
+| `features/transactions/domain/save_transaction.dart` | All checks for a valid transaction |
+| `features/transactions/data/drift_transaction_repository.dart` | Reading and writing with Drift |
+| `features/transactions/data/transaction_mapper.dart` | Table row to entity, and back |
+| `features/transactions/presentation/transactions_bloc.dart` | List, search, filter, delete, undo |
+| `features/transactions/presentation/transaction_form_cubit.dart` | The form: typed values, saving, problems |
+
+## Data flow 1: saving an expense
+
+```mermaid
+sequenceDiagram
+  actor user as User
+  participant page as TransactionFormPage
+  participant cubit as TransactionFormCubit
+  participant usecase as SaveTransaction
+  participant repo as TransactionRepository
+  participant db as Database
+  user->>page: taps Save
+  page->>cubit: submit()
+  cubit->>usecase: call(draft)
+  alt something is wrong
+    usecase-->>cubit: Err(InvalidInput)
+    cubit-->>page: state with the problems
+    page-->>user: a text beside each wrong field
+  else everything is right
+    usecase->>repo: save(transaction)
+    repo->>db: one database transaction
+    db-->>repo: stored
+    repo-->>usecase: Ok
+    usecase-->>cubit: Ok
+    cubit-->>page: state "saved"
+    page-->>user: the form closes
+  end
+```
+
+The use case collects all problems before it answers:
+
+```dart
+    final problems = <TransactionProblem>{
+      if (amount == null || amount == .zero) .amountInvalid,
+      if (draft.accountId == null) .accountMissing,
+      if (isTransfer && draft.toAccountId == null) .accountMissing,
+      if (!isTransfer && draft.categoryId == null) .categoryMissing,
+      if (isTransfer &&
+          draft.accountId != null &&
+          draft.accountId == draft.toAccountId)
+        .sameAccount,
+      // An old entry may keep a date that a wrong clock put in the future.
+      if (today < draft.date && draft.date != original?.date) .dateInFuture,
+      if (draft.date < CalendarDate(2000, 1, 1)) .dateTooOld,
+    };
+    if (problems.isNotEmpty) return Err(InvalidInput(problems));
+```
+
+The Cubit knows only two things: that saving takes a moment, and that it can fail.
+
+```dart
+  Future<void> submit() async {
+    if (state.status != .editing) return; // a second tap does nothing
+    final draft = state.draft;
+    emit(TransactionFormState(draft: draft, status: .saving));
+    final result = await _save(draft, original: _original);
+    if (isClosed) return;
+    emit(switch (result) {
+      Ok() => TransactionFormState(draft: draft, status: .saved),
+      Err(:final failure) => TransactionFormState(
+        draft: draft,
+        failure: failure,
+      ),
+    });
+  }
+```
+
+## Data flow 2: every screen updates by itself
+
+After saving, nobody tells the dashboard to reload. It watches the database:
+
+```mermaid
+sequenceDiagram
+  participant db as Database
+  participant repo as DashboardRepository
+  participant cubit as DashboardCubit
+  participant page as DashboardPage
+  cubit->>repo: watch(month)
+  repo->>db: read all figures in one database transaction
+  db-->>repo: rows
+  repo-->>cubit: DashboardData
+  cubit-->>page: state
+  Note over db: an entry is saved on another screen
+  db->>repo: "the table transactions changed"
+  repo->>db: read all figures again
+  repo-->>cubit: DashboardData
+  cubit-->>page: state, if anything is different
+```
+
+- **All figures come from one moment.** With a separate query for each figure, the balance could already include an entry that the monthly spending still misses. `watchTogether` in `app_database.dart` reads them together.
+- **Cubits compare states.** If a change does not concern the month shown, the new state equals the old one and nothing is drawn again.
+- **Long lists grow.** A list watches its newest 50 entries. Scrolling to the end asks for 50 more. The list is therefore always right, also after an edit in the middle. The price is that all loaded rows are read again after a change ([times](database-design.md#speed)).
+
+From the table to the screen, an entry changes its form three times:
+
+| Form | Where | Example |
+|---|---|---|
+| `TransactionRow` | Data layer | `amountMinor: 25000`, `occurredOn: '2026-12-24'` |
+| `Transaction` | Domain | `Money(25000)`, `CalendarDate(2026, 12, 24)` |
+| Text | Widget | "₹250.00", "24 Dec 2026" |
+
+## BLoCs and Cubits
+
+**Cubit is the default.** The page calls a function, and the Cubit sends a new state. **Bloc is used once,** for the list of transactions. Its search needs events, because each new letter has to cancel the search that is still running. `bloc_concurrency` does that with one word, `restartable()`.
+
+| Name | Screen | When |
+|---|---|---|
+| `SettingsCubit` | Whole app: theme, first day of the month | M3 |
+| `DashboardCubit` | Dashboard | M4 |
+| `TransactionsBloc` | List with search, filters, delete, undo | M4 |
+| `TransactionFormCubit` | Add and edit | M4 |
+| `AccountsCubit`, `AccountHistoryCubit`, `AccountFormCubit` | Accounts | M4 |
+| `CategoriesCubit`, `CategoryFormCubit` | Categories | M4 |
+| `BudgetsCubit`, `BudgetHistoryCubit`, `BudgetFormCubit` | Budgets | M5 |
+| `BudgetAlertsCubit` | Whole app: watches the current month and warns | M5 |
+| `RecurringCubit`, `RecurringFormCubit` | Recurring transactions | M5 |
+| `GoalsCubit`, `GoalDetailCubit`, `GoalFormCubit` | Goals | M5 |
+| `ReportsCubit` | Reports | M5 |
+| `AppLockCubit` | Whole app: locked or not | M6 |
+| `BackupCubit`, `ImportCubit` | Backup, restore, export and import | M6 |
+
+One screen has one Cubit. No Cubit knows another one. If two screens need the same data, both watch the same repository.
+
+Reminders have no screen, so they have no Cubit. `app.dart` watches the recurring transactions and the reminder time, and calls `PlanReminders` after each change. Saving, deleting and restoring a backup therefore cannot forget them.
+
+## Errors
+
+A problem that can happen on a good day is a value, not an exception. The compiler then makes sure that it is handled.
+
+| What happened | `Failure` | The user sees |
+|---|---|---|
+| A field is empty or wrong | `InvalidInput` | A text beside the field |
+| The name is taken (SQLite code 2067) | `AlreadyExists` | "This name is already used" |
+| The record is needed elsewhere (1811) | `StillInUse` | What uses it, and the offer to archive |
+| The phone is full (13) | `StorageFull` | "Your phone has no space left. Nothing was changed" |
+| Any other database error | `StorageFailed` | "This could not be saved. Nothing was changed" |
+
+```dart
+Future<Result<T>> guard<T>(Future<T> Function() write) async {
+  try {
+    return Ok(await write());
+  } on Exception catch (error, stack) {
+    // From a background isolate the error arrives in a wrapper.
+    final cause = error is DriftRemoteException ? error.remoteCause : error;
+    final code = cause is SqliteException ? cause.extendedResultCode : null;
+    log('Database error $code', stackTrace: stack);
+    return Err(switch (code) {
+      13 => const StorageFull(), // SQLITE_FULL
+      2067 => const AlreadyExists(), // SQLITE_CONSTRAINT_UNIQUE
+      1811 => const StillInUse(), // ON DELETE RESTRICT
+      _ => const StorageFailed(),
+    });
+  }
+}
+```
+
+- `Failure` is a sealed class, and `failure_text.dart` has a `switch` without `default`. A new failure without a text does not compile.
+- The log contains the error number only. The full message could include a note or an amount.
+- A bug in the code is not turned into a `Failure`. It reaches the handler in `bootstrap.dart`, and the screen shows its error state. Hiding it would only make it harder to find.
+
+## Services
+
+A service hides one plugin behind a small interface. Tests replace it with a fake, because a plugin needs a real phone. The interface has a file of its own, so a use case can import it without the plugin.
+
+| Interface | Hides | When |
+|---|---|---|
+| `PhotoStore` | `image_picker` and the photo files | M4 |
+| `Notifications` | `flutter_local_notifications` and `timezone` | M5 |
+| `SecureStore` | `flutter_secure_storage` | M6 |
+| `Biometrics` | `local_auth` | M6 |
+| `FileDialog` | `flutter_file_dialog` | M6 |
+
+## Start of the app
+
+1. `bootstrap()` installs the handler for unexpected errors.
+2. It opens the database. If the version is old, it makes a copy and migrates.
+3. `injection.dart` connects interfaces and implementations.
+4. The app is shown. From M6 on, the lock comes first.
+5. After the first frame: create recurring entries that are due, plan the reminders, and delete photo files that no entry uses any more.
+
+Due entries are also created when the app comes back to the front.
+
+If step 2 fails, a page explains the problem and offers "Try again". From M6 on, it can also save a copy of the data. The app never deletes the data and never starts with an empty database instead.
+
+There is **no work in the background.** Android and the phone makers limit it, and it would need extra permissions. Recurring entries are created at the next start with their correct dates, so the result is the same.
+
+## Navigation
+
+| Tab | Shows | When |
+|---|---|---|
+| Home | Dashboard | M4 |
+| Transactions | List, search, filters | M4 |
+| Plan | Budgets, goals, recurring transactions | M5 |
+| Reports | Reports | M5 |
+| Accounts | Accounts, balances, history | M4 |
+
+| Route | Page |
+|---|---|
+| `/home`, `/transactions`, `/plan`, `/reports`, `/accounts` | The five tabs. Each keeps its place |
+| `/transactions?category=…&from=…&until=…` | The list with filters. The dashboard uses it when a category is tapped |
+| `/transactions/new`, `/transactions/:id` | The form, over the tabs |
+| `/accounts/:id` | History of one account |
+| `/plan/budgets/:id`, `/plan/goals/:id`, `/plan/recurring/:id` | Details |
+| `…/new`, `…/:id/edit` | The forms for accounts, categories, budgets, goals and recurring transactions |
+| `/settings`, `/settings/categories`, `/settings/security`, `/settings/backup` | Settings, opened with the gear button |
+
+The add button is on every tab. "Manage categories" is also inside the category picker, where people miss a category. A page gets an id and never a whole object, so it always shows the stored state.
+
+## Decisions
+
+| Decision | Instead of | Reason | Price |
+|---|---|---|---|
+| Three layers in each feature | BLoCs that call the database | Rules are tested without a screen | More files, one mapper for each entity |
+| Balances are calculated | A stored balance | Cannot be wrong after an edit | Adds up all entries, about 4 ms for 10,000 |
+| Screens watch the database | Reloading after each save | Nobody can forget to reload | The query runs again after every change |
+| All SQL in `core/database/` | SQL inside each feature | Reports need tables of several features | One folder that many features depend on |
+| `Result` for expected problems | Exceptions | The compiler checks that they are handled | A `switch` at each call |
+| `get_it` only in `injection.dart` and the router | `get_it` everywhere | Every class shows in its constructor what it needs | A few more parameters |
+| Undo saves the entry again | A "deleted" mark on each row | No query can forget to leave deleted rows out | Undo ends when the message disappears |
+| Use cases only for rules | One for every action | Less code that only passes a call on | Two kinds of calls in a BLoC, and one rule to explain it |
+
+## What was tried out
+
+The path of data flow 1 was built once as a trial, with the planned packages and Flutter 3.50.2. It covered the form, Cubit, use case, repository, SQLite and the list. Its 16 tests passed, and `flutter analyze` reported no errors or warnings. The Dart code in this document is taken from it.
+
+The trial is not in the repository. Nothing has run on a phone yet.
