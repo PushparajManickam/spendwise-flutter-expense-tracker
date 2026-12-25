@@ -1,0 +1,30 @@
+# The version is part of the file name on purpose: an update of the package
+# cannot change the rules without a visible change here.
+include: package:very_good_analysis/analysis_options.11.1.0.yaml
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - lib/l10n/app_localizations*.dart
+    - test/drift/**/generated/**
+    - build/**
+    - android/**
+    - ios/**
+  errors:
+    # These mistakes stay silent while the app runs. So they count as errors.
+    avoid_catches_without_on_clauses: error
+    avoid_dynamic_calls: error
+    avoid_print: error
+    cancel_subscriptions: error
+    close_sinks: error
+    discarded_futures: error
+    empty_catches: error
+    exhaustive_cases: error
+    unawaited_futures: error
+    use_build_context_synchronously: error
+
+linter:
+  rules:
+    close_sinks: true
+    # For packages that others import. An app has no such readers.
+    public_member_api_docs: false
