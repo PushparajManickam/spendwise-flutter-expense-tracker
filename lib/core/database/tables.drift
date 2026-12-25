@@ -1,0 +1,84 @@
+-- Accounts hold money. A balance is never stored: see account_movements.
+CREATE TABLE accounts (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL CHECK (name = trim(name) AND length(name) BETWEEN 1 AND 40),
+  type TEXT NOT NULL CHECK (type IN ('cash', 'bank', 'savings', 'credit_card', 'loan')),
+  currency_code TEXT NOT NULL CHECK (currency_code GLOB '[A-Z][A-Z][A-Z]'),
+  opening_balance_minor INTEGER NOT NULL
+    CHECK (opening_balance_minor BETWEEN -999999999999 AND 999999999999),
+  archived_at INTEGER,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+) STRICT AS AccountRow;
+
+CREATE UNIQUE INDEX accounts_active_name
+  ON accounts (name COLLATE NOCASE) WHERE archived_at IS NULL;
+
+CREATE TABLE categories (
+  id TEXT NOT NULL PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('income', 'expense')),
+  name TEXT NOT NULL CHECK (name = trim(name) AND length(name) BETWEEN 1 AND 40),
+  icon TEXT NOT NULL,
+  color TEXT NOT NULL,
+  archived_at INTEGER,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  UNIQUE (id, kind)
+) STRICT AS CategoryRow;
+
+CREATE UNIQUE INDEX categories_active_name
+  ON categories (kind, name COLLATE NOCASE) WHERE archived_at IS NULL;
+
+CREATE TABLE transactions (
+  id TEXT NOT NULL PRIMARY KEY,
+  type TEXT NOT NULL CHECK (type IN ('income', 'expense', 'refund', 'transfer')),
+  amount_minor INTEGER NOT NULL CHECK (amount_minor BETWEEN 1 AND 999999999999),
+  occurred_on TEXT NOT NULL
+    CHECK (occurred_on IS date(occurred_on) AND occurred_on >= '2000-01-01'),
+  account_id TEXT NOT NULL REFERENCES accounts (id) ON DELETE RESTRICT,
+  to_account_id TEXT REFERENCES accounts (id) ON DELETE RESTRICT,
+  category_id TEXT,
+  category_kind TEXT GENERATED ALWAYS AS (
+    CASE type WHEN 'transfer' THEN NULL WHEN 'income' THEN 'income' ELSE 'expense' END
+  ) VIRTUAL,
+  note TEXT NOT NULL DEFAULT '' CHECK (length(note) <= 500),
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  CHECK ((type = 'transfer') = (to_account_id IS NOT NULL)),
+  CHECK ((type = 'transfer') = (category_id IS NULL)),
+  CHECK (to_account_id IS NOT account_id),
+  FOREIGN KEY (category_id, category_kind) REFERENCES categories (id, kind) ON DELETE RESTRICT
+) STRICT AS TransactionRow;
+
+CREATE INDEX transactions_by_date ON transactions (occurred_on, created_at, id);
+
+CREATE TABLE transaction_photos (
+  transaction_id TEXT NOT NULL REFERENCES transactions (id) ON DELETE CASCADE,
+  position INTEGER NOT NULL CHECK (position BETWEEN 0 AND 4),
+  file_name TEXT NOT NULL UNIQUE CHECK (file_name NOT GLOB '*[/\]*'),
+  PRIMARY KEY (transaction_id, position)
+) STRICT AS TransactionPhotoRow;
+
+CREATE TABLE app_settings (
+  id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+  month_start_day INTEGER NOT NULL DEFAULT 1 CHECK (month_start_day BETWEEN 1 AND 28),
+  week_start_day INTEGER NOT NULL DEFAULT 1 CHECK (week_start_day BETWEEN 1 AND 7),
+  theme TEXT NOT NULL DEFAULT 'system' CHECK (theme IN ('system', 'light', 'dark')),
+  updated_at INTEGER NOT NULL
+) STRICT AS AppSettingsRow;
+
+-- The only place that says how a transaction changes balances.
+CREATE VIEW account_movements AS
+  SELECT id AS transaction_id, account_id, occurred_on, created_at,
+         CASE WHEN type IN ('income', 'refund') THEN amount_minor ELSE -amount_minor END
+           AS delta_minor
+    FROM transactions
+  UNION ALL
+  SELECT id, to_account_id, occurred_on, created_at, amount_minor
+    FROM transactions WHERE to_account_id IS NOT NULL;
+
+-- The only place that says what counts as income and as spending.
+CREATE VIEW report_entries AS
+  SELECT id AS transaction_id, occurred_on, account_id, category_id, category_kind AS kind,
+         CASE type WHEN 'refund' THEN -amount_minor ELSE amount_minor END AS amount_minor
+    FROM transactions WHERE type <> 'transfer';

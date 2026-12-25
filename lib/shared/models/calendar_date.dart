@@ -1,0 +1,36 @@
+import 'package:equatable/equatable.dart';
+
+/// A day without a time or a time zone. It is built on UTC, so adding days
+/// never meets a clock change.
+final class CalendarDate extends Equatable implements Comparable<CalendarDate> {
+  /// A day or month that is too large moves on: day 32 of January is
+  /// 1 February.
+  new(int year, int month, int day) : _utc = DateTime.utc(year, month, day);
+
+  /// The day that a clock on the wall shows at this moment.
+  new of(DateTime moment) : this(moment.year, moment.month, moment.day);
+
+  /// Reads the form in which the database stores a day, "2026-12-24".
+  new parse(String iso) : _utc = DateTime.parse('${iso}T00:00:00Z');
+
+  final DateTime _utc;
+
+  int get year => _utc.year;
+  int get month => _utc.month;
+  int get day => _utc.day;
+  String get iso => _utc.toIso8601String().substring(0, 10);
+
+  CalendarDate addDays(int days) => CalendarDate(year, month, day + days);
+
+  bool operator <(CalendarDate other) => _utc.isBefore(other._utc);
+  bool operator <=(CalendarDate other) => !_utc.isAfter(other._utc);
+
+  @override
+  int compareTo(CalendarDate other) => _utc.compareTo(other._utc);
+
+  @override
+  List<Object?> get props => [_utc];
+
+  @override
+  String toString() => iso;
+}

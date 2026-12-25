@@ -1,0 +1,56 @@
+{
+  "@@locale": "en",
+  "appName": "SpendWise",
+
+  "tabHome": "Home",
+  "tabTransactions": "Transactions",
+  "tabAccounts": "Accounts",
+  "notBuiltTitle": "Nothing here yet",
+  "notBuiltText": "This page is not built yet. Your money will appear here.",
+  "@notBuiltText": {"description": "Shown until the first real pages exist"},
+
+  "settingsTitle": "Settings",
+  "themeTitle": "Theme",
+  "themeSystem": "Like the phone",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+
+  "cancel": "Cancel",
+  "tryAgain": "Try again",
+  "loading": "Loading",
+  "@loading": {"description": "Read aloud by a screen reader while a page loads"},
+
+  "pageNotFoundTitle": "This page does not exist",
+  "pageNotFoundText": "The link may be old or have a typing mistake.",
+  "goHome": "Go to Home",
+
+  "startFailedTitle": "Your data could not be opened",
+  "startFailedText": "Nothing was deleted or changed. Check that your phone has free space, then try again.",
+
+  "failureAlreadyExists": "This name is already used.",
+  "failureStillInUse": "This is still in use.",
+  "failureStorageFull": "Your phone has no space left. Nothing was changed.",
+  "failureStorageFailed": "This could not be saved. Nothing was changed.",
+
+  "firstAccountCash": "Cash",
+  "@firstAccountCash": {"description": "The account that a new user starts with"},
+  "firstCategoryFood": "Food",
+  "@firstCategoryFood": {"description": "From here on: the categories that a new user starts with"},
+  "firstCategoryGroceries": "Groceries",
+  "firstCategoryTransport": "Transport",
+  "firstCategoryRent": "Rent",
+  "firstCategoryBills": "Bills",
+  "firstCategoryShopping": "Shopping",
+  "firstCategoryHealth": "Health",
+  "firstCategoryEducation": "Education",
+  "firstCategoryEntertainment": "Entertainment",
+  "firstCategoryTravel": "Travel",
+  "firstCategoryFamily": "Family",
+  "firstCategoryOther": "Other",
+  "firstCategorySalary": "Salary",
+  "firstCategoryBusiness": "Business",
+  "firstCategoryInterest": "Interest",
+  "firstCategoryGifts": "Gifts",
+  "balanceCorrection": "Balance correction",
+  "@balanceCorrection": {"description": "Category of the entry that the app adds when the user types in the real balance"}
+}
