@@ -2,9 +2,11 @@
 
 A personal finance app for Android, built with Flutter. It keeps all data on the phone and works without internet.
 
-**Status: Milestone 3 of 7.** The foundation is finished: database, design, navigation, and the theme setting as the first complete feature. Pages for transactions and accounts come next. The [progress tracker](docs/PROJECT_PROGRESS.md) says what is done, tested and still open.
+**Status: Milestone 4 of 7.** The core is finished: transactions with transfers, refunds and photos, accounts, categories and the dashboard. Budgets, recurring transactions, goals and reports come next. It has run on Linux, but not yet on a phone. The [progress tracker](docs/PROJECT_PROGRESS.md) says what is done, tested and still open.
 
-![The Home and Settings pages in the light and the dark theme](docs/images/foundation.png)
+![Home, the list of transactions, the history of an account, the form for an entry, and the accounts](docs/images/core.png)
+
+*Sample data.*
 
 ## Run the app
 

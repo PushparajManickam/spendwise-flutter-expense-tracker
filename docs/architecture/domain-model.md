@@ -52,7 +52,7 @@ Four small types replace bare numbers and dates. The compiler then refuses to ad
 
 | Entity | Fields | Worth knowing |
 |---|---|---|
-| `Account` | id, name, type, currency, opening balance, archived at, created at | `type.isDebt` is true for credit card and loan |
+| `Account` | id, name, type, opening balance, archived at, created at | `type.isDebt` is true for credit card and loan. The table also stores the currency `INR`, which nothing reads yet |
 | `Category` | id, kind, name, icon, colour, archived at, created at | The kind never changes. `isBuiltIn` protects the two balance corrections |
 | `Transaction` | id, details, amount, date, account, note, photos, created at | `details` holds what differs from type to type. From M5 it also remembers the recurring transaction and the due date it came from |
 | `Budget` | id, category or none, limits | `limitIn(month)` finds the limit that applies |
@@ -143,30 +143,37 @@ Milestone 4:
 
 ```dart
 abstract interface class TransactionRepository {
-  Stream<List<TransactionListItem>> watch(
-    TransactionFilter filter, {
-    required int limit,
-  });
+  Stream<List<TransactionItem>> watch(TransactionFilter filter, {required int limit});
+  Future<List<TransactionItem>> list(TransactionFilter filter, {required int limit});
+
+  /// The newest entries of an account, with the balance after each.
+  Future<List<AccountHistoryItem>> history(String accountId, {required int limit});
   Future<Transaction?> find(String id);
   Future<String?> lastUsedAccountId();
+  Future<Set<String>> photoNames();
   Future<Result<void>> save(Transaction transaction);
 
-  /// Gives back what was deleted. Saving it again is the undo.
+  /// Gives back what was deleted. Saving that again is the undo.
   Future<Result<Transaction>> delete(String id);
 }
 
 abstract interface class AccountRepository {
   Stream<List<AccountBalance>> watchBalances();
-  Stream<List<AccountHistoryItem>> watchHistory(
-    String accountId, {
-    required int limit,
-  });
+  Future<List<AccountBalance>> balances();
+
+  /// The account and its newest entries, read at one moment.
+  Stream<AccountHistory?> watchHistory(String id, {required int limit});
+
+  /// Whether an entry uses it. Then it can only be archived.
+  Future<bool> isUsed(String id);
   Future<Result<void>> save(Account account);
   Future<Result<void>> delete(String id);
 }
 
 abstract interface class CategoryRepository {
   Stream<List<Category>> watchAll();
+  Future<List<Category>> all();
+  Future<bool> isUsed(String id);
   Future<Result<void>> save(Category category);
   Future<Result<void>> delete(String id);
 }

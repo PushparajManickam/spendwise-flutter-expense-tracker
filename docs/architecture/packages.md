@@ -22,7 +22,7 @@ Every package passed the same four questions:
 | `equatable` | Comparing entities and states | Without it, each class needs its own `==` and `hashCode`, and a forgotten field is a hidden bug | M3 |
 | `intl`, `flutter_localizations` | Texts, dates, digit groups such as 1,25,000 | The standard way in Flutter | M3 |
 | `bloc_concurrency` | Cancels the previous search while typing | One word instead of a timer and its mistakes. From the makers of `flutter_bloc` | M4 |
-| `fl_chart` | Pie, bar and line charts | Asked for in the brief. No native code | M4 |
+| `fl_chart` | Bar and line charts | Asked for in the brief. No native code. The shares of the categories are plain bars in a list, which are easier to compare than slices of a pie | M4 |
 | `image_picker` | Camera and gallery | Asked for in the brief. Uses the phone's own picker, so the app needs no access to all photos | M4 |
 | `flutter_local_notifications` | Reminders and budget warnings | Asked for in the brief. Works without a server | M5 |
 | `timezone` | Only for the type of a planned time | `flutter_local_notifications` asks for it. The large list of time zones is not loaded | M5 |
@@ -40,6 +40,7 @@ For development only:
 | `build_runner`, `drift_dev` | Generate the Drift code | M3 |
 | `very_good_analysis` | Stricter rules for `flutter analyze` than the standard ones | M3 |
 | `bloc_test` | Short tests for BLoCs | M3 |
+| `fake_async` | Tests of the search delay without waiting | M4 |
 | `flutter_test`, `integration_test` | Part of Flutter | M3 |
 
 A package is added in the milestone that first uses it. Until then it would only be another thing to update.
@@ -93,7 +94,7 @@ Results of the check:
 - No plugin asks for the internet permission. `timezone` brings a network package along, but SpendWise never calls it, and without the permission it could not connect.
 - `flutter_file_dialog` and `hashlib` have few users compared with the others. Each sits behind a small interface or in one file, so it can be replaced in one place.
 
-**Android build:** done in M3 with Flutter 3.50.2. The release file has no internet permission and is 56 MB, because it contains the code for three kinds of processors. A store sends each phone only one of them.
+**Android build:** done in M3 with Flutter 3.50.2. The release file has no internet permission and is 63 MB (state of M4), because it contains the code for three kinds of processors. A store sends each phone only one of them.
 
 ## Settings the packages need on Android
 

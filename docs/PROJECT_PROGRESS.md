@@ -7,10 +7,10 @@ Last updated: 25 December 2026
 | 1. Research | Finished. The hands-on phone test is still open |
 | 2. Architecture | Finished |
 | 3. Project foundation | **Finished.** Not yet run on a phone |
-| 4. Core features | Not started |
+| 4. Core features | **Finished.** Not yet run on a phone |
 | 5. Advanced features | Not started |
 | 6. Production readiness | Not started |
-| 7. GitHub | The repository exists. README, screenshots and the final checks are still to do |
+| 7. GitHub | The repository exists. The final checks are still to do |
 
 SpendWise is inspired by an existing money app, called "the reference app" here. The research about it is private and not part of this repository.
 
@@ -18,14 +18,16 @@ SpendWise is inspired by an existing money app, called "the reference app" here.
 
 | No. | Issue | Needed before | Who |
 |---|---|---|---|
-| 1 | Do the 22 hands-on checks of the reference app on a phone | Helpful before the screens of Milestone 4, but nothing waits for them | Project owner |
+| 1 | Do the 22 hands-on checks of the reference app on a phone | Still helpful, but nothing waits for them | Project owner |
 | 2 | Is Flutter 3.50.2 installed through FVM on the PC? See the commands below | The first run on the PC | Project owner |
 | 3 | Is the name "SpendWise" free? Which application ID? The ID cannot change after publishing. For now it is `io.github.pushparajmanickam.spendwise` | The first release | Project owner |
 | 4 | REA is not tested on Windows | Milestone 6 | Both |
 | 5 | The signature on REA's npm build record is not verified, because a server is blocked in the cloud environment used so far | Before connecting REA to an AI agent | Project owner |
-| 7 | Nothing has run on a phone. The app ran on Linux, and the Android file was built and inspected | Best before Milestone 4. Speed limits in Milestone 6 | Project owner |
+| 7 | Nothing has run on a phone. The app ran on Linux, and the Android file was built and inspected | **Best before Milestone 5.** The camera, the gallery and TalkBack can only be tried there. Speed limits in Milestone 6 | Project owner |
 | 8 | The release file is signed with the debug key. A store needs a real key, which never goes into the repository | Milestone 6 | Both |
 | 9 | No iOS build yet. It needs a Mac | An iOS release | Project owner |
+| 10 | Android may close the app while the camera is open, if memory is short. Then the photo and the unsaved form are lost | Milestone 6 | Both |
+| 11 | The search ignores upper and lower case for A to Z only, not for letters such as É or Я. SQLite does not know more without an extension | A second language | Both |
 
 These commands only read the setup:
 
@@ -62,8 +64,39 @@ flutter doctor -v
 | 15 | Code that a tool generates is not in the repository | It would hide real changes. The [README](../README.md#run-the-app) has the command. The stored version of the tables is in the repository, because migrations need it |
 | 16 | No comparison of pictures in tests | Fonts look slightly different on each system, so such tests fail without a mistake. Tests check sizes, contrast and texts instead |
 | 17 | Own colours and the font Anek Latin | [Design system](architecture/design-system.md) |
+| 18 | Delete is in the form and not a swipe in the list | A swipe is hidden and happens by accident. One place is enough |
+| 19 | Shared base classes for forms and for pages with live data | [Architecture](architecture/architecture.md#blocs-and-cubits) |
+| 20 | The category shares are bars, not a pie | Lengths are easier to compare than angles, and names fit beside them |
+| 21 | The first entry of all takes the oldest account, usually "Cash". Later ones take the account used last | An amount and a category are then enough (A7) |
 
 More decisions with their price are in the [architecture](architecture/architecture.md#decisions).
+
+## Milestone 4: core features
+
+### What the plan asked for
+
+| Task | Status | Where |
+|---|---|---|
+| Dashboard (A1 to A8) | Done | `lib/features/dashboard/` |
+| Transactions (B1 to B9) | Done. The camera and the gallery are tested with a replaced plugin only | `lib/features/transactions/`, `lib/core/services/` |
+| Accounts (C1 to C7) | Done | `lib/features/accounts/` |
+| Categories (D1 to D4) | Done | `lib/features/categories/` |
+| First day of the month and of the week (S1, S2) | Done | `lib/features/settings/` |
+| Parts that all of them share | Done | `lib/shared/forms/`, `lib/shared/loading/`, `lib/shared/widgets/` |
+
+### Checks run
+
+| Check | Result |
+|---|---|
+| `flutter analyze` | No findings |
+| `flutter test` | 376 tests passed |
+| Balances against a second, simple calculation | 2,000 random steps, no difference |
+| Every page in 8 combinations of screen size, text size up to 200% and theme | Nothing cut off, all touch areas large enough and named |
+| Integration tests on Linux, without a network, with the real file | Passed: income, expense, transfer, edit, delete, undo, restart, and the theme |
+| Release file for Android | No internet permission and none for the camera or photos, ready for 16 KB memory pages, 63 MB |
+| On a phone | **Not run** (issue 7) |
+
+The tests and the review found these mistakes, which are fixed and have a test now: "Save and add another" closed the form, the first entry took the account that comes first in the alphabet, and a form whose data could not be read showed the loading sign forever.
 
 ## Milestone 3: foundation
 
@@ -162,12 +195,11 @@ Files created: the 11 private research documents, `docs/rea-usage.md` and this f
 | Diagrams | 7 drawn in a browser, none broken |
 | Private data and secrets | None found |
 
-## Next: Milestone 4, core features
+## Next: Milestone 5, advanced features
 
-- Accounts: list, balances, history, the form, archive.
-- Categories: list, form, icons and colours.
-- Transactions: form, list, search, filters, delete with Undo, transfers, photos.
-- Dashboard with real figures.
-- Unit, repository, BLoC, widget and integration tests for each of them.
-
-It is the largest milestone, so it is built and committed feature by feature. Budgets, recurring transactions, goals and reports are Milestone 5.
+- Database version 2 with the first migration, for budgets, recurring transactions and goals.
+- Budgets: a limit for each month and category, what is left, warnings, history.
+- Recurring transactions: daily to yearly, no entry twice, reminders.
+- Savings goals: target, contributions, progress.
+- Reports: day to year and own periods, categories, accounts, trends.
+- The two missing tabs, Plan and Reports.

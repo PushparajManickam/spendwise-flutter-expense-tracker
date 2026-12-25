@@ -11,7 +11,7 @@ How SpendWise proves that it works. One idea is behind everything here: **test e
 | Repository | An entity is saved and read back unchanged, and an error becomes the right `Failure` | Real SQLite in memory |
 | BLoC | The right states follow each action | `bloc_test` with small fakes |
 | Widget | A page shows each state, sends the right action, and is usable with a screen reader | `flutter_test` |
-| Integration | The most important paths work from the button to the database | `integration_test` on an emulator or a phone |
+| Integration | The most important paths work from the button to the database | `integration_test` on an emulator or a phone. So far on Linux, with the real database file and without a network |
 
 The database is never replaced by a fake. A fake database would accept rows that the real one refuses, so such a test would prove nothing.
 
@@ -50,7 +50,7 @@ Drift stores the structure of every version in the repository. The tests start w
 
 ## Accessibility and texts
 
-- Flutter's own checks for contrast, labels and touch areas run on every page, in light and dark theme.
+- Flutter's own checks for labels and touch areas run on every page, in light and dark theme. The contrast is calculated from the colours themselves.
 - Every page is also drawn with 200% text on a narrow screen. Text that does not fit makes the test fail.
 - A test language puts brackets around every text. A text without brackets on a page was written directly in the code.
 
@@ -94,4 +94,4 @@ For the architecture, two throwaway projects were built and tested. They are not
 | Database: tables, queries, budgets, recurring entries, migration, backup and restore | 91 tests passed ([details](database-design.md#what-was-tested)) |
 | One complete path with the planned packages: form, Cubit, use case, repository, SQLite, list | 16 tests passed ([details](architecture.md#what-was-tried-out)) |
 
-These tests become the first ones of the app in M3 to M5. The table rules, the first start and the money rules are already there.
+These tests become the first ones of the app in M3 to M5. Those for M3 and M4 are there: table rules, first start, money, entries and balances.
