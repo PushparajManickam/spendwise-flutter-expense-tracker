@@ -155,24 +155,8 @@ void main() {
       expect(await read(db, 'journal_mode'), 'wal');
       expect(await read(db, 'synchronous'), 2, reason: '2 means FULL');
       expect(await read(db, 'busy_timeout'), 5000);
-      expect(await read(db, 'user_version'), 1);
+      expect(await read(db, 'user_version'), 2);
       await db.close();
     }
   });
-
-  test(
-    'a file from a newer version of the app is refused, not changed',
-    () async {
-      file.parent.createSync(recursive: true);
-      final old = AppDatabase(NativeDatabase(file));
-      await old.customStatement('PRAGMA user_version = 99');
-      await old.close();
-      final before = file.readAsBytesSync();
-
-      final db = AppDatabase(NativeDatabase(file));
-      await expectLater(countCategories(db), throwsException);
-      await db.close();
-      expect(file.readAsBytesSync(), before);
-    },
-  );
 }

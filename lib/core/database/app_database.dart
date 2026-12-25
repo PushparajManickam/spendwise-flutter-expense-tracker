@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:spendwise/core/database/app_database.steps.dart';
 import 'package:spendwise/core/database/first_data.dart';
 
 part 'app_database.g.dart';
@@ -8,7 +9,7 @@ class AppDatabase extends _$AppDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -21,6 +22,23 @@ class AppDatabase extends _$AppDatabase {
       await addFirstData(this);
       await customStatement('PRAGMA user_version = $schemaVersion');
     }),
+    onUpgrade: (m, from, to) async {
+      // Has no effect inside a database transaction, so it stands out here.
+      await customStatement('PRAGMA foreign_keys = OFF');
+      // One database transaction, with the check and the version number in it.
+      // If something does not fit, the file stays exactly as it was.
+      await transaction(() async {
+        await m.runMigrationSteps(
+          from: from,
+          to: to,
+          steps: migrationSteps(from1To2: _from1To2),
+        );
+        final broken = await customSelect('PRAGMA foreign_key_check').get();
+        if (broken.isNotEmpty) {
+          throw StateError('Broken references: ${broken.length}');
+        }
+      });
+    },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
 
@@ -34,4 +52,23 @@ class AppDatabase extends _$AppDatabase {
     'SELECT 1',
     readsFrom: tables,
   ).watch().asyncMap((_) => transaction(read));
+}
+
+/// Budgets, recurring transactions and goals. It only adds, so no entry of the
+/// user is rewritten. `schema` is the stored version 2 and never changes.
+Future<void> _from1To2(Migrator m, Schema2 schema) async {
+  final Schema2(:transactions, :appSettings) = schema;
+  await m.createTable(schema.recurringTransactions);
+  await m.createTable(schema.savingsGoals);
+  await m.addColumn(transactions, transactions.recurringDueOn);
+  await m.addColumn(transactions, transactions.recurringId);
+  await m.addColumn(transactions, transactions.goalId);
+  await m.addColumn(appSettings, appSettings.reminderMinute);
+  await m.create(schema.transactionsOncePerDueDate);
+  await m.createTable(schema.budgets);
+  await m.create(schema.budgetsOneOverall);
+  await m.createTable(schema.budgetLimits);
+  await m.createTable(schema.budgetAlerts);
+  await m.createTable(schema.goalContributions);
+  await m.create(schema.goalMovements);
 }

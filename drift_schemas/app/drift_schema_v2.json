@@ -1,0 +1,1693 @@
+{
+  "_meta": {
+    "description": "This file contains a serialized version of schema entities for drift.",
+    "version": "1.3.0"
+  },
+  "options": {
+    "store_date_time_values_as_text": false
+  },
+  "entities": [
+    {
+      "id": 0,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "accounts",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL PRIMARY KEY",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "primary-key"
+            ]
+          },
+          {
+            "name": "name",
+            "getter_name": "name",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (name = trim(name) AND length(name) BETWEEN 1 AND 40)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "type",
+            "getter_name": "type",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (type IN ('cash', 'bank', 'savings', 'credit_card', 'loan'))",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "currency_code",
+            "getter_name": "currencyCode",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (currency_code GLOB '[A-Z][A-Z][A-Z]')",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "opening_balance_minor",
+            "getter_name": "openingBalanceMinor",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (opening_balance_minor BETWEEN -999999999999 AND 999999999999)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "archived_at",
+            "getter_name": "archivedAt",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": "",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "updated_at",
+            "getter_name": "updatedAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "strict": true
+      }
+    },
+    {
+      "id": 1,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "categories",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL PRIMARY KEY",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "primary-key"
+            ]
+          },
+          {
+            "name": "kind",
+            "getter_name": "kind",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (kind IN ('income', 'expense'))",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "name",
+            "getter_name": "name",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (name = trim(name) AND length(name) BETWEEN 1 AND 40)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "icon",
+            "getter_name": "icon",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "color",
+            "getter_name": "color",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "archived_at",
+            "getter_name": "archivedAt",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": "",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "updated_at",
+            "getter_name": "updatedAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [
+          "UNIQUE (id, kind)"
+        ],
+        "strict": true,
+        "unique_keys": [
+          [
+            "id",
+            "kind"
+          ]
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "references": [
+        0,
+        1
+      ],
+      "type": "table",
+      "data": {
+        "name": "recurring_transactions",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL PRIMARY KEY",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "primary-key"
+            ]
+          },
+          {
+            "name": "type",
+            "getter_name": "type",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (type IN ('income', 'expense', 'transfer'))",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "amount_minor",
+            "getter_name": "amountMinor",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (amount_minor BETWEEN 1 AND 999999999999)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "account_id",
+            "getter_name": "accountId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL REFERENCES accounts(id) ON DELETE RESTRICT",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "accounts",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "restrict"
+                }
+              }
+            ]
+          },
+          {
+            "name": "to_account_id",
+            "getter_name": "toAccountId",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "REFERENCES accounts(id) ON DELETE RESTRICT",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "accounts",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "restrict"
+                }
+              }
+            ]
+          },
+          {
+            "name": "category_id",
+            "getter_name": "categoryId",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "category_kind",
+            "getter_name": "categoryKind",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "GENERATED ALWAYS AS (CASE type WHEN 'transfer' THEN NULL ELSE type END) VIRTUAL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "generated_as": {
+                  "dart_expression": {
+                    "elements": [
+                      "const ",
+                      {
+                        "lexeme": "CustomExpression",
+                        "import_uri": "package:drift/drift.dart"
+                      },
+                      "('CASE type WHEN \\'transfer\\' THEN NULL ELSE type END')"
+                    ]
+                  },
+                  "stored": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "note",
+            "getter_name": "note",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL DEFAULT '' CHECK (length(note) <= 500)",
+            "default_dart": "const CustomExpression('\\'\\'')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "frequency",
+            "getter_name": "frequency",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (frequency IN ('daily', 'weekly', 'monthly', 'yearly'))",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "start_on",
+            "getter_name": "startOn",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (start_on IS date(start_on) AND start_on >= '2000-01-01')",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "end_on",
+            "getter_name": "endOn",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "CHECK (end_on IS date(end_on) AND end_on >= start_on)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "next_due_on",
+            "getter_name": "nextDueOn",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "CHECK (next_due_on IS date(next_due_on))",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "remind",
+            "getter_name": "remind",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL DEFAULT 0 CHECK (remind IN (0, 1))",
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "updated_at",
+            "getter_name": "updatedAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [
+          "CHECK ((type = 'transfer') = (to_account_id IS NOT NULL))",
+          "CHECK ((type = 'transfer') = (category_id IS NULL))",
+          "CHECK (to_account_id IS NOT account_id)",
+          "FOREIGN KEY (category_id, category_kind) REFERENCES categories(id, kind) ON DELETE RESTRICT"
+        ],
+        "strict": true
+      }
+    },
+    {
+      "id": 3,
+      "references": [
+        0
+      ],
+      "type": "table",
+      "data": {
+        "name": "savings_goals",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL PRIMARY KEY",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "primary-key"
+            ]
+          },
+          {
+            "name": "name",
+            "getter_name": "name",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (name = trim(name) AND length(name) BETWEEN 1 AND 40)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "target_minor",
+            "getter_name": "targetMinor",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (target_minor BETWEEN 1 AND 999999999999)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "target_on",
+            "getter_name": "targetOn",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "CHECK (target_on IS date(target_on))",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "account_id",
+            "getter_name": "accountId",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "REFERENCES accounts(id) ON DELETE RESTRICT",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "accounts",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "restrict"
+                }
+              }
+            ]
+          },
+          {
+            "name": "archived_at",
+            "getter_name": "archivedAt",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": "",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "updated_at",
+            "getter_name": "updatedAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "strict": true
+      }
+    },
+    {
+      "id": 4,
+      "references": [
+        0,
+        2,
+        3,
+        1
+      ],
+      "type": "table",
+      "data": {
+        "name": "transactions",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL PRIMARY KEY",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "primary-key"
+            ]
+          },
+          {
+            "name": "type",
+            "getter_name": "type",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (type IN ('income', 'expense', 'refund', 'transfer'))",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "amount_minor",
+            "getter_name": "amountMinor",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (amount_minor BETWEEN 1 AND 999999999999)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "occurred_on",
+            "getter_name": "occurredOn",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (occurred_on IS date(occurred_on) AND occurred_on >= '2000-01-01')",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "account_id",
+            "getter_name": "accountId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL REFERENCES accounts(id) ON DELETE RESTRICT",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "accounts",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "restrict"
+                }
+              }
+            ]
+          },
+          {
+            "name": "to_account_id",
+            "getter_name": "toAccountId",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "REFERENCES accounts(id) ON DELETE RESTRICT",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "accounts",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "restrict"
+                }
+              }
+            ]
+          },
+          {
+            "name": "category_id",
+            "getter_name": "categoryId",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "category_kind",
+            "getter_name": "categoryKind",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "GENERATED ALWAYS AS (CASE type WHEN 'transfer' THEN NULL WHEN 'income' THEN 'income' ELSE 'expense' END) VIRTUAL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "generated_as": {
+                  "dart_expression": {
+                    "elements": [
+                      "const ",
+                      {
+                        "lexeme": "CustomExpression",
+                        "import_uri": "package:drift/drift.dart"
+                      },
+                      "('CASE type WHEN \\'transfer\\' THEN NULL WHEN \\'income\\' THEN \\'income\\' ELSE \\'expense\\' END')"
+                    ]
+                  },
+                  "stored": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "note",
+            "getter_name": "note",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL DEFAULT '' CHECK (length(note) <= 500)",
+            "default_dart": "const CustomExpression('\\'\\'')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "updated_at",
+            "getter_name": "updatedAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "recurring_due_on",
+            "getter_name": "recurringDueOn",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "recurring_id",
+            "getter_name": "recurringId",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "REFERENCES recurring_transactions(id) ON DELETE SET NULL CHECK (recurring_id IS NULL OR recurring_due_on IS NOT NULL)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "recurring_transactions",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "setNull"
+                }
+              }
+            ]
+          },
+          {
+            "name": "goal_id",
+            "getter_name": "goalId",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "REFERENCES savings_goals(id) ON DELETE SET NULL CHECK (goal_id IS NULL OR type = 'transfer')",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "savings_goals",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "setNull"
+                }
+              }
+            ]
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [
+          "CHECK ((type = 'transfer') = (to_account_id IS NOT NULL))",
+          "CHECK ((type = 'transfer') = (category_id IS NULL))",
+          "CHECK (to_account_id IS NOT account_id)",
+          "FOREIGN KEY (category_id, category_kind) REFERENCES categories(id, kind) ON DELETE RESTRICT"
+        ],
+        "strict": true
+      }
+    },
+    {
+      "id": 5,
+      "references": [
+        4
+      ],
+      "type": "view",
+      "data": {
+        "name": "account_movements",
+        "sql": "CREATE VIEW account_movements AS SELECT id AS transaction_id, account_id, occurred_on, created_at, CASE WHEN type IN ('income', 'refund') THEN amount_minor ELSE -amount_minor END AS delta_minor FROM transactions UNION ALL SELECT id, to_account_id, occurred_on, created_at, amount_minor FROM transactions WHERE to_account_id IS NOT NULL",
+        "dart_info_name": "AccountMovements",
+        "columns": [
+          {
+            "name": "transaction_id",
+            "getter_name": "transactionId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "account_id",
+            "getter_name": "accountId",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "occurred_on",
+            "getter_name": "occurredOn",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "delta_minor",
+            "getter_name": "deltaMinor",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "references": [
+        4
+      ],
+      "type": "table",
+      "data": {
+        "name": "transaction_photos",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "transaction_id",
+            "getter_name": "transactionId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL REFERENCES transactions(id) ON DELETE CASCADE",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "transactions",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "position",
+            "getter_name": "position",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (position BETWEEN 0 AND 4)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "file_name",
+            "getter_name": "fileName",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL UNIQUE CHECK (file_name NOT GLOB '*[/\\]*')",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "unique"
+            ]
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [
+          "PRIMARY KEY (transaction_id, position)"
+        ],
+        "strict": true,
+        "explicit_pk": [
+          "transaction_id",
+          "position"
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "references": [
+        4
+      ],
+      "type": "view",
+      "data": {
+        "name": "report_entries",
+        "sql": "CREATE VIEW report_entries AS SELECT id AS transaction_id, occurred_on, account_id, category_id, category_kind AS kind, CASE type WHEN 'refund' THEN -amount_minor ELSE amount_minor END AS amount_minor FROM transactions WHERE type <> 'transfer'",
+        "dart_info_name": "ReportEntries",
+        "columns": [
+          {
+            "name": "transaction_id",
+            "getter_name": "transactionId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "occurred_on",
+            "getter_name": "occurredOn",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "account_id",
+            "getter_name": "accountId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "category_id",
+            "getter_name": "categoryId",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "kind",
+            "getter_name": "kind",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "amount_minor",
+            "getter_name": "amountMinor",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "references": [
+        0
+      ],
+      "type": "index",
+      "data": {
+        "on": 0,
+        "name": "accounts_active_name",
+        "sql": "CREATE UNIQUE INDEX accounts_active_name\n  ON accounts (name COLLATE NOCASE) WHERE archived_at IS NULL;",
+        "unique": true,
+        "columns": []
+      }
+    },
+    {
+      "id": 9,
+      "references": [
+        1
+      ],
+      "type": "index",
+      "data": {
+        "on": 1,
+        "name": "categories_active_name",
+        "sql": "CREATE UNIQUE INDEX categories_active_name\n  ON categories (kind, name COLLATE NOCASE) WHERE archived_at IS NULL;",
+        "unique": true,
+        "columns": []
+      }
+    },
+    {
+      "id": 10,
+      "references": [
+        4
+      ],
+      "type": "index",
+      "data": {
+        "on": 4,
+        "name": "transactions_by_date",
+        "sql": "CREATE INDEX transactions_by_date ON transactions (occurred_on, created_at, id);",
+        "unique": false,
+        "columns": []
+      }
+    },
+    {
+      "id": 11,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "app_settings",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL PRIMARY KEY CHECK (id = 1)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "primary-key"
+            ]
+          },
+          {
+            "name": "month_start_day",
+            "getter_name": "monthStartDay",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL DEFAULT 1 CHECK (month_start_day BETWEEN 1 AND 28)",
+            "default_dart": "const CustomExpression('1')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "week_start_day",
+            "getter_name": "weekStartDay",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL DEFAULT 1 CHECK (week_start_day BETWEEN 1 AND 7)",
+            "default_dart": "const CustomExpression('1')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "theme",
+            "getter_name": "theme",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL DEFAULT 'system' CHECK (theme IN ('system', 'light', 'dark'))",
+            "default_dart": "const CustomExpression('\\'system\\'')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "updated_at",
+            "getter_name": "updatedAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "reminder_minute",
+            "getter_name": "reminderMinute",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL DEFAULT 540 CHECK (reminder_minute BETWEEN 0 AND 1439)",
+            "default_dart": "const CustomExpression('540')",
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "strict": true
+      }
+    },
+    {
+      "id": 12,
+      "references": [
+        1
+      ],
+      "type": "table",
+      "data": {
+        "name": "budgets",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL PRIMARY KEY",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "primary-key"
+            ]
+          },
+          {
+            "name": "category_id",
+            "getter_name": "categoryId",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "UNIQUE",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "unique"
+            ]
+          },
+          {
+            "name": "category_kind",
+            "getter_name": "categoryKind",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "GENERATED ALWAYS AS (CASE WHEN category_id IS NOT NULL THEN 'expense' END) VIRTUAL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "generated_as": {
+                  "dart_expression": {
+                    "elements": [
+                      "const ",
+                      {
+                        "lexeme": "CustomExpression",
+                        "import_uri": "package:drift/drift.dart"
+                      },
+                      "('CASE WHEN category_id IS NOT NULL THEN \\'expense\\' END')"
+                    ]
+                  },
+                  "stored": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "updated_at",
+            "getter_name": "updatedAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [
+          "FOREIGN KEY (category_id, category_kind) REFERENCES categories(id, kind) ON DELETE RESTRICT"
+        ],
+        "strict": true
+      }
+    },
+    {
+      "id": 13,
+      "references": [
+        12
+      ],
+      "type": "index",
+      "data": {
+        "on": 12,
+        "name": "budgets_one_overall",
+        "sql": "CREATE UNIQUE INDEX budgets_one_overall ON budgets ((category_id IS NULL))\n  WHERE category_id IS NULL;",
+        "unique": true,
+        "columns": []
+      }
+    },
+    {
+      "id": 14,
+      "references": [
+        12
+      ],
+      "type": "table",
+      "data": {
+        "name": "budget_limits",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "budget_id",
+            "getter_name": "budgetId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL REFERENCES budgets(id) ON DELETE CASCADE",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "budgets",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "month",
+            "getter_name": "month",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (month || '-01' IS date(month || '-01'))",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "only_this_month",
+            "getter_name": "onlyThisMonth",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (only_this_month IN (0, 1))",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "limit_minor",
+            "getter_name": "limitMinor",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": "CHECK (limit_minor BETWEEN 1 AND 999999999999)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [
+          "PRIMARY KEY (budget_id, month, only_this_month)",
+          "CHECK (only_this_month = 0 OR limit_minor IS NOT NULL)"
+        ],
+        "strict": true,
+        "explicit_pk": [
+          "budget_id",
+          "month",
+          "only_this_month"
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "references": [
+        12
+      ],
+      "type": "table",
+      "data": {
+        "name": "budget_alerts",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "budget_id",
+            "getter_name": "budgetId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL REFERENCES budgets(id) ON DELETE CASCADE",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "budgets",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "month",
+            "getter_name": "month",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (month || '-01' IS date(month || '-01'))",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "threshold",
+            "getter_name": "threshold",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (threshold IN (80, 100))",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [
+          "PRIMARY KEY (budget_id, month, threshold)"
+        ],
+        "strict": true,
+        "explicit_pk": [
+          "budget_id",
+          "month",
+          "threshold"
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "references": [
+        4
+      ],
+      "type": "index",
+      "data": {
+        "on": 4,
+        "name": "transactions_once_per_due_date",
+        "sql": "CREATE UNIQUE INDEX transactions_once_per_due_date\n  ON transactions (recurring_id, recurring_due_on) WHERE recurring_id IS NOT NULL;",
+        "unique": true,
+        "columns": []
+      }
+    },
+    {
+      "id": 17,
+      "references": [
+        3
+      ],
+      "type": "table",
+      "data": {
+        "name": "goal_contributions",
+        "was_declared_in_moor": true,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL PRIMARY KEY",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "primary-key"
+            ]
+          },
+          {
+            "name": "goal_id",
+            "getter_name": "goalId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL REFERENCES savings_goals(id) ON DELETE CASCADE",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "savings_goals",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "amount_minor",
+            "getter_name": "amountMinor",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (amount_minor BETWEEN 1 AND 999999999999)",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "contributed_on",
+            "getter_name": "contributedOn",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": "NOT NULL CHECK (contributed_on IS date(contributed_on) AND contributed_on >= '2000-01-01')",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "updated_at",
+            "getter_name": "updatedAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": "NOT NULL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "strict": true
+      }
+    },
+    {
+      "id": 18,
+      "references": [
+        17,
+        4
+      ],
+      "type": "view",
+      "data": {
+        "name": "goal_movements",
+        "sql": "CREATE VIEW goal_movements AS SELECT goal_id, id, contributed_on, created_at, amount_minor, 0 AS is_transfer FROM goal_contributions UNION ALL SELECT goal_id, id, occurred_on, created_at, amount_minor, 1 FROM transactions WHERE goal_id IS NOT NULL",
+        "dart_info_name": "GoalMovements",
+        "columns": [
+          {
+            "name": "goal_id",
+            "getter_name": "goalId",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "contributed_on",
+            "getter_name": "contributedOn",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "created_at",
+            "getter_name": "createdAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "amount_minor",
+            "getter_name": "amountMinor",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "is_transfer",
+            "getter_name": "isTransfer",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ]
+      }
+    }
+  ],
+  "fixed_sql": [
+    {
+      "name": "accounts",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"accounts\" (\"id\" TEXT NOT NULL PRIMARY KEY, \"name\" TEXT NOT NULL CHECK (name = trim(name) AND length(name) BETWEEN 1 AND 40), \"type\" TEXT NOT NULL CHECK (type IN ('cash', 'bank', 'savings', 'credit_card', 'loan')), \"currency_code\" TEXT NOT NULL CHECK (currency_code GLOB '[A-Z][A-Z][A-Z]'), \"opening_balance_minor\" INTEGER NOT NULL CHECK (opening_balance_minor BETWEEN -999999999999 AND 999999999999), \"archived_at\" INTEGER, \"created_at\" INTEGER NOT NULL, \"updated_at\" INTEGER NOT NULL) STRICT;"
+        }
+      ]
+    },
+    {
+      "name": "categories",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"categories\" (\"id\" TEXT NOT NULL PRIMARY KEY, \"kind\" TEXT NOT NULL CHECK (kind IN ('income', 'expense')), \"name\" TEXT NOT NULL CHECK (name = trim(name) AND length(name) BETWEEN 1 AND 40), \"icon\" TEXT NOT NULL, \"color\" TEXT NOT NULL, \"archived_at\" INTEGER, \"created_at\" INTEGER NOT NULL, \"updated_at\" INTEGER NOT NULL, UNIQUE (id, kind)) STRICT;"
+        }
+      ]
+    },
+    {
+      "name": "recurring_transactions",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"recurring_transactions\" (\"id\" TEXT NOT NULL PRIMARY KEY, \"type\" TEXT NOT NULL CHECK (type IN ('income', 'expense', 'transfer')), \"amount_minor\" INTEGER NOT NULL CHECK (amount_minor BETWEEN 1 AND 999999999999), \"account_id\" TEXT NOT NULL REFERENCES accounts(id) ON DELETE RESTRICT, \"to_account_id\" TEXT REFERENCES accounts(id) ON DELETE RESTRICT, \"category_id\" TEXT, \"category_kind\" TEXT GENERATED ALWAYS AS (CASE type WHEN 'transfer' THEN NULL ELSE type END) VIRTUAL, \"note\" TEXT NOT NULL DEFAULT '' CHECK (length(note) <= 500), \"frequency\" TEXT NOT NULL CHECK (frequency IN ('daily', 'weekly', 'monthly', 'yearly')), \"start_on\" TEXT NOT NULL CHECK (start_on IS date(start_on) AND start_on >= '2000-01-01'), \"end_on\" TEXT CHECK (end_on IS date(end_on) AND end_on >= start_on), \"next_due_on\" TEXT CHECK (next_due_on IS date(next_due_on)), \"remind\" INTEGER NOT NULL DEFAULT 0 CHECK (remind IN (0, 1)), \"created_at\" INTEGER NOT NULL, \"updated_at\" INTEGER NOT NULL, CHECK ((type = 'transfer') = (to_account_id IS NOT NULL)), CHECK ((type = 'transfer') = (category_id IS NULL)), CHECK (to_account_id IS NOT account_id), FOREIGN KEY (category_id, category_kind) REFERENCES categories(id, kind) ON DELETE RESTRICT) STRICT;"
+        }
+      ]
+    },
+    {
+      "name": "savings_goals",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"savings_goals\" (\"id\" TEXT NOT NULL PRIMARY KEY, \"name\" TEXT NOT NULL CHECK (name = trim(name) AND length(name) BETWEEN 1 AND 40), \"target_minor\" INTEGER NOT NULL CHECK (target_minor BETWEEN 1 AND 999999999999), \"target_on\" TEXT CHECK (target_on IS date(target_on)), \"account_id\" TEXT REFERENCES accounts(id) ON DELETE RESTRICT, \"archived_at\" INTEGER, \"created_at\" INTEGER NOT NULL, \"updated_at\" INTEGER NOT NULL) STRICT;"
+        }
+      ]
+    },
+    {
+      "name": "transactions",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"transactions\" (\"id\" TEXT NOT NULL PRIMARY KEY, \"type\" TEXT NOT NULL CHECK (type IN ('income', 'expense', 'refund', 'transfer')), \"amount_minor\" INTEGER NOT NULL CHECK (amount_minor BETWEEN 1 AND 999999999999), \"occurred_on\" TEXT NOT NULL CHECK (occurred_on IS date(occurred_on) AND occurred_on >= '2000-01-01'), \"account_id\" TEXT NOT NULL REFERENCES accounts(id) ON DELETE RESTRICT, \"to_account_id\" TEXT REFERENCES accounts(id) ON DELETE RESTRICT, \"category_id\" TEXT, \"category_kind\" TEXT GENERATED ALWAYS AS (CASE type WHEN 'transfer' THEN NULL WHEN 'income' THEN 'income' ELSE 'expense' END) VIRTUAL, \"note\" TEXT NOT NULL DEFAULT '' CHECK (length(note) <= 500), \"created_at\" INTEGER NOT NULL, \"updated_at\" INTEGER NOT NULL, \"recurring_due_on\" TEXT, \"recurring_id\" TEXT REFERENCES recurring_transactions(id) ON DELETE SET NULL CHECK (recurring_id IS NULL OR recurring_due_on IS NOT NULL), \"goal_id\" TEXT REFERENCES savings_goals(id) ON DELETE SET NULL CHECK (goal_id IS NULL OR type = 'transfer'), CHECK ((type = 'transfer') = (to_account_id IS NOT NULL)), CHECK ((type = 'transfer') = (category_id IS NULL)), CHECK (to_account_id IS NOT account_id), FOREIGN KEY (category_id, category_kind) REFERENCES categories(id, kind) ON DELETE RESTRICT) STRICT;"
+        }
+      ]
+    },
+    {
+      "name": "account_movements",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE VIEW account_movements AS SELECT id AS transaction_id, account_id, occurred_on, created_at, CASE WHEN type IN ('income', 'refund') THEN amount_minor ELSE -amount_minor END AS delta_minor FROM transactions UNION ALL SELECT id, to_account_id, occurred_on, created_at, amount_minor FROM transactions WHERE to_account_id IS NOT NULL"
+        }
+      ]
+    },
+    {
+      "name": "transaction_photos",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"transaction_photos\" (\"transaction_id\" TEXT NOT NULL REFERENCES transactions(id) ON DELETE CASCADE, \"position\" INTEGER NOT NULL CHECK (position BETWEEN 0 AND 4), \"file_name\" TEXT NOT NULL UNIQUE CHECK (file_name NOT GLOB '*[/\\]*'), PRIMARY KEY (transaction_id, position)) STRICT;"
+        }
+      ]
+    },
+    {
+      "name": "report_entries",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE VIEW report_entries AS SELECT id AS transaction_id, occurred_on, account_id, category_id, category_kind AS kind, CASE type WHEN 'refund' THEN -amount_minor ELSE amount_minor END AS amount_minor FROM transactions WHERE type <> 'transfer'"
+        }
+      ]
+    },
+    {
+      "name": "accounts_active_name",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE UNIQUE INDEX accounts_active_name ON accounts (name COLLATE NOCASE) WHERE archived_at IS NULL"
+        }
+      ]
+    },
+    {
+      "name": "categories_active_name",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE UNIQUE INDEX categories_active_name ON categories (kind, name COLLATE NOCASE) WHERE archived_at IS NULL"
+        }
+      ]
+    },
+    {
+      "name": "transactions_by_date",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX transactions_by_date ON transactions (occurred_on, created_at, id)"
+        }
+      ]
+    },
+    {
+      "name": "app_settings",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"app_settings\" (\"id\" INTEGER NOT NULL PRIMARY KEY CHECK (id = 1), \"month_start_day\" INTEGER NOT NULL DEFAULT 1 CHECK (month_start_day BETWEEN 1 AND 28), \"week_start_day\" INTEGER NOT NULL DEFAULT 1 CHECK (week_start_day BETWEEN 1 AND 7), \"theme\" TEXT NOT NULL DEFAULT 'system' CHECK (theme IN ('system', 'light', 'dark')), \"updated_at\" INTEGER NOT NULL, \"reminder_minute\" INTEGER NOT NULL DEFAULT 540 CHECK (reminder_minute BETWEEN 0 AND 1439)) STRICT;"
+        }
+      ]
+    },
+    {
+      "name": "budgets",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"budgets\" (\"id\" TEXT NOT NULL PRIMARY KEY, \"category_id\" TEXT UNIQUE, \"category_kind\" TEXT GENERATED ALWAYS AS (CASE WHEN category_id IS NOT NULL THEN 'expense' END) VIRTUAL, \"created_at\" INTEGER NOT NULL, \"updated_at\" INTEGER NOT NULL, FOREIGN KEY (category_id, category_kind) REFERENCES categories(id, kind) ON DELETE RESTRICT) STRICT;"
+        }
+      ]
+    },
+    {
+      "name": "budgets_one_overall",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE UNIQUE INDEX budgets_one_overall ON budgets ((category_id IS NULL)) WHERE category_id IS NULL"
+        }
+      ]
+    },
+    {
+      "name": "budget_limits",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"budget_limits\" (\"budget_id\" TEXT NOT NULL REFERENCES budgets(id) ON DELETE CASCADE, \"month\" TEXT NOT NULL CHECK (month || '-01' IS date(month || '-01')), \"only_this_month\" INTEGER NOT NULL CHECK (only_this_month IN (0, 1)), \"limit_minor\" INTEGER CHECK (limit_minor BETWEEN 1 AND 999999999999), PRIMARY KEY (budget_id, month, only_this_month), CHECK (only_this_month = 0 OR limit_minor IS NOT NULL)) STRICT;"
+        }
+      ]
+    },
+    {
+      "name": "budget_alerts",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"budget_alerts\" (\"budget_id\" TEXT NOT NULL REFERENCES budgets(id) ON DELETE CASCADE, \"month\" TEXT NOT NULL CHECK (month || '-01' IS date(month || '-01')), \"threshold\" INTEGER NOT NULL CHECK (threshold IN (80, 100)), PRIMARY KEY (budget_id, month, threshold)) STRICT;"
+        }
+      ]
+    },
+    {
+      "name": "transactions_once_per_due_date",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE UNIQUE INDEX transactions_once_per_due_date ON transactions (recurring_id, recurring_due_on) WHERE recurring_id IS NOT NULL"
+        }
+      ]
+    },
+    {
+      "name": "goal_contributions",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"goal_contributions\" (\"id\" TEXT NOT NULL PRIMARY KEY, \"goal_id\" TEXT NOT NULL REFERENCES savings_goals(id) ON DELETE CASCADE, \"amount_minor\" INTEGER NOT NULL CHECK (amount_minor BETWEEN 1 AND 999999999999), \"contributed_on\" TEXT NOT NULL CHECK (contributed_on IS date(contributed_on) AND contributed_on >= '2000-01-01'), \"created_at\" INTEGER NOT NULL, \"updated_at\" INTEGER NOT NULL) STRICT;"
+        }
+      ]
+    },
+    {
+      "name": "goal_movements",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE VIEW goal_movements AS SELECT goal_id, id, contributed_on, created_at, amount_minor, 0 AS is_transfer FROM goal_contributions UNION ALL SELECT goal_id, id, occurred_on, created_at, amount_minor, 1 FROM transactions WHERE goal_id IS NOT NULL"
+        }
+      ]
+    }
+  ]
+}
