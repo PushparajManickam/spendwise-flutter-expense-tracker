@@ -38,8 +38,9 @@ SpendWise looks like an account book: pale green paper, blue ink, and marigold f
 | `shared/forms/fields.dart` | The fields of all forms |
 | `shared/widgets/share_bar.dart` | A part of a whole, with an optional line. In a budget the line shows how much of the month has passed |
 | `shared/widgets/period_switcher.dart`, `choose_dates.dart` | A period between two arrows, and the calendar for own dates |
+| `shared/widgets/busy_bar.dart` | Shows that a file or a PIN is being worked on. It keeps its place when hidden, and then stands still |
 | `shared/widgets/show_undo.dart` | The message with "Undo" after deleting |
-| `shared/widgets/ask_before.dart` | The question before something that cannot be undone. Only a tap on the action means yes |
+| `shared/widgets/ask_before.dart` | The question before something that cannot be undone. Only a tap on the action means yes. It can offer something better, such as saving a backup first |
 
 ## Charts
 

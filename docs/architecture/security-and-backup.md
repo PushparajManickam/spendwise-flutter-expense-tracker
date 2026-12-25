@@ -1,6 +1,6 @@
 # Security and backup
 
-How SpendWise keeps private data private, and how the data survives a lost phone. All of this is built in M6. Requirements I and J are the short version.
+How SpendWise keeps private data private, and how the data survives a lost phone. All of it is built since M6, except the last section. Requirements I and J are the short version. No phone has tried the parts that need its hardware yet ([open](testing-plan.md#what-these-tests-cannot-show)).
 
 ## What is protected
 
@@ -23,6 +23,8 @@ How SpendWise keeps private data private, and how the data survives a lost phone
 - Changing the PIN, turning the lock off, or turning biometrics on or off asks for the PIN first.
 
 **What is stored.** Never the PIN itself, because people use the same PIN in other places. The app stores the result of a slow calculation (Argon2id with a random salt), the number of wrong attempts and the time of the last one. All of it is one value in the phone's secure storage, not in the database, so it is never part of a backup.
+
+Beside it, an empty file in the app's folder says "there is a lock". If the phone cannot read its secure storage, this file is the difference between "locked" and "there never was a PIN".
 
 **Why the slow calculation is not enough.** Six digits make only one million combinations. In the test, one attempt took about 50 milliseconds on a server, so a computer that has the stored value could try all of them within a day. Two things prevent that: the value sits in secure storage, which other apps cannot read, and attempts inside the app have to wait.
 
@@ -47,7 +49,8 @@ Edge cases:
 | The PIN is forgotten | With biometrics turned on: confirm, then choose a new PIN. Otherwise: erase all data and restore a backup. There is no back door |
 | Someone adds a fingerprint to the phone | They can open the app if biometrics is on. Whoever knows the phone's own code can do this. The settings page says so |
 | The phone cannot read its secure storage any more | The app stays locked. The phone's own screen lock opens it, and a new PIN is chosen. If the phone has no screen lock, it is treated like a forgotten PIN |
-| Uninstall and install again on iOS | iOS keeps secure storage. When the database is new, the app clears the old PIN first |
+| Uninstall and install again on iOS | iOS keeps secure storage. The file "there is a lock" is gone after installing again, so the old PIN counts for nothing |
+| The database cannot be opened | The error page shows no data and offers no copy of the file, because that would be a way around the lock |
 
 ## Is the database encrypted?
 
@@ -61,7 +64,7 @@ One ZIP file that holds everything:
 
 ```text
 SpendWise-backup-2026-12-24.zip
-  manifest.json     Format number, database version, app version, time, number of rows
+  manifest.json     Format number, database version, app version, time, size of every part
   data.sqlite       A complete copy of the database
   photos/           Every photo that an entry uses
 ```
@@ -90,7 +93,7 @@ flowchart TB
   rows --> done["Plan the reminders again"]
 ```
 
-- Before replacing, the app offers to save a backup of the current data.
+- The question before replacing shows both sets of data and reminds the user to save the current one first.
 - Photos have random names. A name that already exists is the same photo and is skipped, so copying them first changes nothing. If the restore stops, the next start removes the new ones as unused.
 - Only rows are copied, into tables that SpendWise created itself. A file that somebody has changed cannot bring its own structure, and every row has to pass the normal checks.
 - The PIN of this phone stays as it is.
@@ -101,11 +104,11 @@ flowchart TB
 | Wrong password | "Wrong password. Try again" | Unchanged |
 | Damaged file | "This file is damaged and cannot be restored" | Unchanged |
 | From a newer app | "Update SpendWise first, then restore this backup" | Unchanged |
-| Phone is full | "Not enough space" | Unchanged |
+| Phone is full | "Your phone has no space left. Nothing was changed" | Unchanged |
 | App is closed in the middle | The app opens as before | Unchanged |
 | A photo is missing in the backup | The entry shows a placeholder | Replaced |
 
-What was tested for this design, on a server:
+The tests of the app cover every row of this table except the full phone and the forced stop. Those two, and the times, come from the trial for this design on a server:
 
 | Test | Result |
 |---|---|

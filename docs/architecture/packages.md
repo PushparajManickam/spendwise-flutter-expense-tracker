@@ -94,7 +94,7 @@ Results of the check:
 - No plugin asks for the internet permission. `timezone` brings a network package along, but SpendWise never calls it, and without the permission it could not connect.
 - `flutter_file_dialog` and `hashlib` have few users compared with the others. Each sits behind a small interface or in one file, so it can be replaced in one place.
 
-**Android build:** done in M3 with Flutter 3.50.2. The release file has no internet permission and is 63 MB (state of M4), because it contains the code for three kinds of processors. A store sends each phone only one of them.
+**Android build:** done in M3 with Flutter 3.50.2. The release file has no internet permission and is 66 MB (state of M6, obfuscated), because it contains the code for three kinds of processors. A store sends each phone only one of them.
 
 ## Settings the packages need on Android
 
@@ -106,11 +106,12 @@ Results of the check:
 | `compileSdk` 37 and "core library desugaring" | `flutter_local_notifications` | M5 |
 | Permission for notifications, and for planning them again after a restart of the phone | `flutter_local_notifications` | M5 |
 | `FlutterFragmentActivity` instead of `FlutterActivity`, and a matching start theme | `local_auth` | M6 |
+| Permission for biometrics. Android gives it without a question | `local_auth` | M6 |
 
 ## Handling versions
 
 - `pubspec.yaml` allows compatible newer versions, for example `^2.36.0`. `pubspec.lock` holds the exact ones and is committed, so every computer builds the same app.
 - An update is a commit of its own, after all tests have passed.
 - `flutter_local_notifications` 23.2.0, `timezone` 0.11.2 and `sqlite3` came in M5. The Android release was built with them and `compileSdk` 37. It asks for notifications, vibration and the start after a reboot, and still not for the internet.
-- Before M6 adds its packages, the table above is checked again.
+- The five packages of M6 were compared with pub.dev again before they were added. The versions in the table were still the newest.
 - The first build on a computer needs the internet, because `sqlite3` downloads SQLite. The app itself does not.

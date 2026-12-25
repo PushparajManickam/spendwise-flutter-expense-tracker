@@ -81,6 +81,14 @@ The first check is done. On 25 December 2026, REA 7.2.0 found Dart 3.14.2 (stabl
 
 The second check is done too, on the same day and with the same version. `inspect-sqlite-database` read a file with sample data that the app had migrated from version 1 to 2. It found all 19 tables, indexes and views of the [database design](architecture/database-design.md), and every column is in the document. SHA-256: `4961d4905b0f7338dcf8667290a2f427b11d8c5d0bba7731fc6ad3257d60f6c9`. The release file of Milestone 5 contains Dart 3.14.2 as well.
 
+The three checks for Milestone 6 were made on 25 December 2026 with REA 7.2.0, on the obfuscated release file with the SHA-256 `5749fb57b9bacf729e7ea66ab021411450e80866652ab802c49f99c7c74e375a`:
+
+| Question | Answer |
+|---|---|
+| Permissions | Biometrics (new and old name), notifications, vibration, start after a reboot, and one that Android's own library adds for the app itself. No internet. Read with Android's `aapt2` instead of `inspect-android-package`, because the JADX helper was not installed |
+| Signature | Scheme v2, signed by "Android Debug". That is right for now, because the key for the store does not exist yet. With a throwaway key, the build chose that key |
+| Class names | `inspect-dart-aot` finds none of the app's class names. A plain search in the file agrees, and in the file of Milestone 5, which is not obfuscated, the same search finds them |
+
 These checks add to the automated tests. They do not replace them.
 
 ## Setting it up on the Windows PC

@@ -223,7 +223,7 @@ With 10,000 transactions, on a real mid-range Android phone, in a release or pro
 | Save an entry | 100 milliseconds |
 | Scroll a long list | 99 of 100 frames ready within 16 milliseconds |
 
-These are targets. M6 measures them on a phone. Until then, only the database has been timed, on a server ([results](database-design.md#speed)).
+These are targets for a phone, and no phone has been measured yet. On a server they were met by a wide margin, for the database ([results](database-design.md#speed)) and for whole pages ([results](testing-plan.md#speed)).
 
 ## Not in the first version
 

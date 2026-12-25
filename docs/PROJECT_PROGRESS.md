@@ -9,7 +9,7 @@ Last updated: 25 December 2026
 | 3. Project foundation | **Finished.** Not yet run on a phone |
 | 4. Core features | **Finished.** Not yet run on a phone |
 | 5. Advanced features | **Finished.** Not yet run on a phone |
-| 6. Production readiness | Not started |
+| 6. Production readiness | **Finished**, except what needs a phone or the owner's signing key |
 | 7. GitHub | The repository exists. The final checks are still to do |
 
 SpendWise is inspired by an existing money app, called "the reference app" here. The research about it is private and not part of this repository.
@@ -21,12 +21,12 @@ SpendWise is inspired by an existing money app, called "the reference app" here.
 | 1 | Do the 22 hands-on checks of the reference app on a phone | Still helpful, but nothing waits for them | Project owner |
 | 2 | Is Flutter 3.50.2 installed through FVM on the PC? See the commands below | The first run on the PC | Project owner |
 | 3 | Is the name "SpendWise" free? Which application ID? The ID cannot change after publishing. For now it is `io.github.pushparajmanickam.spendwise` | The first release | Project owner |
-| 4 | REA is not tested on Windows | Milestone 6 | Both |
+| 4 | REA is not tested on Windows | Only if it is to be used there | Both |
 | 5 | The signature on REA's npm build record is not verified, because a server is blocked in the cloud environment used so far | Before connecting REA to an AI agent | Project owner |
-| 7 | Nothing has run on a phone. The app ran on Linux, and the Android file was built and inspected | **Best before Milestone 6.** The camera, the gallery, TalkBack and real notifications can only be tried there. Speed limits in Milestone 6 | Project owner |
-| 8 | The release file is signed with the debug key. A store needs a real key, which never goes into the repository | Milestone 6 | Both |
+| 7 | Nothing has run on a phone. The app ran on Linux, and the Android file was built and inspected | **Best before Milestone 7 ends.** The camera, the gallery, TalkBack, real notifications, fingerprint and face, the list of recent apps, the "Save as" and "Open" dialogs, and the [speed limits](architecture/requirements.md#speed-limits). The [list](architecture/testing-plan.md#what-these-tests-cannot-show) has all points | Project owner |
+| 8 | The release file is signed with the debug key. The build is ready for a real key, but only the owner should create and keep it ([how](release.md#the-key)) | The first release in a store | Project owner |
 | 9 | No iOS build yet. It needs a Mac | An iOS release | Project owner |
-| 10 | Android may close the app while the camera is open, if memory is short. Then the photo and the unsaved form are lost | Milestone 6 | Both |
+| 10 | Android may close the app while the camera is open, if memory is short. Then the photo and the unsaved form are lost. Saved entries are safe. Not solved in Milestone 6, because it cannot be tested without a phone | After the first run on a phone | Both |
 | 11 | The search ignores upper and lower case for A to Z only, not for letters such as É or Я. SQLite does not know more without an extension | A second language | Both |
 | 12 | Notifications are tested with a replaced plugin only. The Android file contains everything they need, but no phone has shown one yet | Together with issue 7 | Project owner |
 
@@ -73,8 +73,50 @@ flutter doctor -v
 | 23 | A running period is compared with the whole one before it, and the text says so | [Architecture](architecture/architecture.md#decisions) |
 | 24 | Two colours only for charts | The green and the blue of the texts are too dark or too pale for bars. The new pair passes a check for colour blindness |
 | 25 | The database takes care that a warning is given once | The memory of the app is empty after a restart |
+| 26 | The app does not offer to copy a database that cannot be opened. The plan had this | It would hand out all data without the PIN. The page explains how to come back with a backup |
+| 27 | An empty file beside the secure storage says that there is a lock | Otherwise an unreadable storage would look like "no PIN" and open the app |
+| 28 | Import leaves duplicates and unknown accounts out until the user agrees | Adding too little is easy to repair, adding too much is not |
+| 29 | No cloud button | There is no server. A button that does nothing would be a lie ([plan](architecture/security-and-backup.md#later-cloud-backup-and-sync)) |
 
 More decisions with their price are in the [architecture](architecture/architecture.md#decisions).
+
+## Milestone 6: production readiness
+
+### What the plan asked for
+
+| Task | Status | Where |
+|---|---|---|
+| App lock with PIN, waits and biometrics (I1 to I4) | Done. Biometrics and the hidden content in the list of recent apps are tested with replaced plugins only | `lib/features/security/`, `lib/core/services/`, `MainActivity.kt` |
+| Backup and restore, with or without a password (J1) | Done. The phone's own file dialog has not been tried | `lib/features/backup/` |
+| Export and import as CSV (J2, J3) | Done | `lib/features/backup/` |
+| Cloud backup and sync (J4, J5) | **Not built, on purpose.** Designed only | [Plan](architecture/security-and-backup.md#later-cloud-backup-and-sync) |
+| Erase all data, About (S5, S6) | Done | `lib/features/backup/`, `lib/features/settings/` |
+| Speed with 10,000 entries | Measured on Linux, not on a phone | `integration_test/speed_test.dart` |
+| Accessibility of the new pages | Same checks as every other page. TalkBack itself needs a phone | `test/app_test.dart` |
+| Signing for a release | Ready. The key itself is still to be created (issue 8) | `android/app/build.gradle.kts`, [guide](release.md) |
+
+### Checks run
+
+| Check | Result |
+|---|---|
+| `flutter analyze` | No findings |
+| `flutter test` | 566 tests passed, also from a fresh copy of the repository |
+| Backups of database versions 1, 2 and 3 | All restored, every row the same |
+| Damaged, cut off, foreign, newer and manipulated backup files | All refused, the current data unchanged |
+| Erasing | A stored name is in none of the files that are left |
+| Every page in 8 combinations of screen size, text size up to 200% and theme | Nothing cut off, all touch areas large enough and named |
+| Integration tests on Linux, without a network, with the real file | Passed |
+| 10,000 entries on Linux | Start 136 ms, no other page above 100 ms, search 24 ms after its waiting time ([all times](architecture/testing-plan.md#speed)) |
+| Release file for Android | No internet permission. New: biometrics. Ready for 16 KB memory pages, 66 MB, class names obfuscated |
+| REA on the release file | [Results](rea-usage.md#where-spendwise-will-use-it) |
+| On a phone | **No result known** (issues 7 and 12) |
+
+Mistakes that the tests found, which are fixed and have a test now:
+
+- The app would never have locked after an absence. On the way back, a phone reports "hidden" a second time, and the app took that for the moment of leaving.
+- No backup could be created or opened. The function for the second isolate took the open database along, and that cannot travel.
+- A refused backup gave the wrong reason.
+- A hidden progress bar kept moving, which would have cost battery.
 
 ## Milestone 5: advanced features
 
@@ -233,10 +275,9 @@ Files created: the 11 private research documents, `docs/rea-usage.md` and this f
 | Diagrams | 7 drawn in a browser, none broken |
 | Private data and secrets | None found |
 
-## Next: Milestone 6, production readiness
+## Next: Milestone 7, GitHub
 
-- App lock with PIN and fingerprint or face, and hidden content in the list of recent apps.
-- Backup to a file, with or without a password, and restore. Export and import of tables.
-- Erase all data.
-- Speed with 10,000 entries, accessibility with a screen reader, all remaining tests.
-- A signing key for the release, which stays outside the repository.
+- Try the app on a phone and fix what appears.
+- Read the whole code once more, and check every requirement against the app.
+- README with new screenshots, a guide for contributions, the licence and a roadmap.
+- Final checks, and the first version tag.

@@ -45,7 +45,7 @@ erDiagram
 | SavingsGoal | `savings_goals` | 2 |
 | GoalContribution | `goal_contributions`, and transfers marked with `goal_id` | 2 |
 
-Version 1 came with M3 and M4. Version 2 came with M5 and is a real migration.
+Version 1 came with M3 and M4. Version 2 came with M5 and is a real migration. Version 3 came with M6 and adds one column.
 
 ## Tables
 
@@ -172,7 +172,9 @@ CREATE TABLE app_settings (
   theme TEXT NOT NULL DEFAULT 'system' CHECK (theme IN ('system', 'light', 'dark')),
   updated_at INTEGER NOT NULL,
   -- since version 2:
-  reminder_minute INTEGER NOT NULL DEFAULT 540 CHECK (reminder_minute BETWEEN 0 AND 1439)
+  reminder_minute INTEGER NOT NULL DEFAULT 540 CHECK (reminder_minute BETWEEN 0 AND 1439),
+  -- since version 3:
+  last_backup_at INTEGER
 ) STRICT;
 ```
 
@@ -391,6 +393,8 @@ Rules:
 5. A database from a newer app version is refused. There is no way back to an older version.
 6. Each step has two tests: the result has exactly the structure of a new database, and real rows from the old version are still correct.
 
+A backup of an older version goes through the same steps, in a copy, before anything is replaced. Tests restore a backup of every version.
+
 The step from version 1 to 2 only adds tables and columns, so no existing row is rewritten. In M5, REA read a file that the app had migrated from version 1. Its tables, indexes and views are the ones in this document ([result](../rea-usage.md#where-spendwise-will-use-it)).
 
 ## What was tested
@@ -412,7 +416,7 @@ To check the tests themselves, three faults were planted: a wrong sign for refun
 
 ## Speed
 
-Middle value of repeated runs on a Linux server. A phone is slower, so these numbers show only which design is fast enough. M6 measures on a real phone.
+Middle value of repeated runs on a Linux server. A phone is slower, so these numbers show only which design is fast enough. The whole app is measured by [`integration_test/speed_test.dart`](testing-plan.md#speed).
 
 | Read | 10,000 entries | 50,000 entries |
 |---|---|---|

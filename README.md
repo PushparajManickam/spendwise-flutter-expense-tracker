@@ -2,7 +2,7 @@
 
 A personal finance app for Android, built with Flutter. It keeps all data on the phone and works without internet.
 
-**Status: Milestone 5 of 7.** All features for daily use are there: transactions with transfers, refunds and photos, accounts, categories, budgets with warnings, recurring transactions with reminders, savings goals and reports. App lock, backup and export come next. It has run on Linux, but not yet on a phone. The [progress tracker](docs/PROJECT_PROGRESS.md) says what is done, tested and still open.
+**Status: Milestone 6 of 7.** All planned features are there: transactions with transfers, refunds and photos, accounts, categories, budgets with warnings, recurring transactions with reminders, savings goals, reports, an app lock with PIN and biometrics, backup and restore, and export and import. The last milestone is the final check and polish. It has run on Linux, but no result from a phone is known yet. The [progress tracker](docs/PROJECT_PROGRESS.md) says what is done, tested and still open.
 
 ![Home, the list of transactions, the history of an account, the form for an entry, and the accounts](docs/images/core.png)
 
@@ -50,6 +50,12 @@ flutter test integration_test/plan_test.dart
 
 These two need an app without data. Clear its data before each of them.
 
+How quickly the pages open with 10,000 entries is measured by [one more test](docs/architecture/testing-plan.md#speed).
+
+## Release
+
+[Build and release](docs/release.md) explains the signing key and the build for a store. Without a key, a release build works on your own phone only.
+
 ## Documents
 
 | Document | Content |
@@ -62,3 +68,4 @@ These two need an app without data. Clear its data before each of them.
 | [Packages](docs/architecture/packages.md) | Why each package is used |
 | [Security and backup](docs/architecture/security-and-backup.md) | App lock, backup, export |
 | [Testing plan](docs/architecture/testing-plan.md) | What is tested, and how |
+| [Build and release](docs/release.md) | Version, signing key, store file |

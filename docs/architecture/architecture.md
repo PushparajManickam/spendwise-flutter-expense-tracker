@@ -45,7 +45,7 @@ The important arrow is the dotted one. The data layer depends on the domain, not
 ```text
 lib/
   main.dart            Starts the app. One line
-  bootstrap.dart       Opens the database, connects the parts, handles unexpected errors
+  bootstrap.dart       Opens the phone's services and the database, connects the parts, handles unexpected errors
   injection.dart       Says which class stands behind which interface
   app.dart             Theme, language, router
   app_jobs.dart        What the app does without a page: due entries, reminders, budget warnings
@@ -66,7 +66,7 @@ lib/
       presentation/      pages, widgets, BLoCs
     accounts/  budgets/  categories/  dashboard/  goals/  recurring/  reports/  settings/
     security/        * App lock
-    backup/          * Backup, restore, export, import
+    backup/          * Backup, restore, export, import, erase
   l10n/              * All texts
   shared/
     models/            Money, CalendarDate, YearMonth, DateRange
@@ -112,6 +112,8 @@ The most important files and their single job. The colours and widgets are in th
 | `core/errors/failure_text.dart` | One text for each `Failure`. Only the texts for wrong fields are in the forms |
 | `core/routing/routes.dart` | All addresses, so no page writes one by hand |
 | `core/routing/app_router.dart` | Which page belongs to which address, and which Cubit it gets |
+| `core/database/replace_data.dart` | Replaces all rows with those of a backup, or erases them |
+| `core/services/phone.dart`, `open_phone.dart` | All services of the phone in one object. A test gives the app a fake phone |
 | `core/services/photo_store.dart`, `phone_photo_store.dart` | The interface for photos, and the class that uses the camera, the gallery and the files |
 | `shared/loading/watch_cubit.dart`, `watch_view.dart` | Loading, ready, or failed with "Try again" |
 | `shared/forms/draft_cubit.dart`, `draft_form.dart` | The logic and the page around the fields of every form |
@@ -136,6 +138,13 @@ The most important files and their single job. The colours and widgets are in th
 | `features/goals/domain/add_contribution.dart` | A transfer or a plain record |
 | `features/reports/domain/report_calendar.dart` | Which days belong to a period, the period before it, and its parts |
 | `features/reports/domain/report.dart` | Everything in a report, and `groupDays` |
+| `features/security/domain/app_lock.dart` | The rules of the lock: when a PIN is checked, and how long to wait |
+| `features/security/data/secure_lock_store.dart` | Keeps the lock in secure storage, and knows "unreadable" from "no lock" |
+| `features/security/presentation/app_lock_cubit.dart`, `app_lock_gate.dart` | Locked or not, and the cover over the whole app |
+| `features/backup/data/backup_file.dart` | The ZIP file: writing, reading, and refusing |
+| `features/backup/data/drift_backup_repository.dart` | The steps of a backup, a restore and of erasing |
+| `features/backup/domain/csv.dart`, `entry_table.dart` | The CSV format, and entries as its lines and back |
+| `features/backup/domain/entry_exchange.dart` | Export, the preview of an import, and adding the chosen lines |
 | `shared/widgets/amount_chart.dart` | Every chart in the app, with its list. The only file that knows `fl_chart` |
 
 ## Data flow 1: saving an expense
@@ -268,6 +277,37 @@ sequenceDiagram
 
 The table of warnings decides, not the memory of the app. So a restart, or an expense that is deleted and added again, cannot repeat a warning. One purchase that passes both limits gives only the warning for 100%.
 
+## Data flow 4: coming back to a locked app
+
+```mermaid
+sequenceDiagram
+  actor user as User
+  participant gate as AppLockGate
+  participant cubit as AppLockCubit
+  participant lock as AppLock
+  participant store as SecureLockStore
+  user->>gate: leaves the app
+  gate->>cubit: leave(), remembers the time
+  user->>gate: comes back after two minutes
+  gate->>cubit: comeBack()
+  cubit-->>gate: state "locked"
+  gate-->>user: covers the app, which stays as it is below
+  user->>cubit: enters the PIN
+  cubit->>lock: check(pin)
+  lock->>store: count the attempt first
+  lock->>lock: compare, in another isolate
+  alt right
+    lock->>store: count is 0 again
+    lock-->>cubit: PinRight
+    cubit-->>gate: state "open", the form is still there
+  else wrong
+    lock-->>cubit: PinWrong(until)
+    cubit-->>user: "Wrong PIN", or how long to wait
+  end
+```
+
+The lock is not a route, because a route could be left with the back button or a link. While the app is covered it is not drawn, not read aloud, and gets no key and no tap.
+
 ## BLoCs and Cubits
 
 **Cubit is the default.** The page calls a function, and the Cubit sends a new state. **Bloc is used once,** for the list of transactions. Its search needs events, because each new letter has to cancel the search that is still running. `bloc_concurrency` does that with one word, `restartable()`.
@@ -308,11 +348,17 @@ A problem that can happen on a good day is a value, not an exception. The compil
 | The record is needed elsewhere (1811) | `StillInUse` | What uses it, and the offer to archive |
 | The phone is full (13) | `StorageFull` | "Your phone has no space left. Nothing was changed" |
 | Any other database error | `StorageFailed` | "This could not be saved. Nothing was changed" |
+| A chosen file is no backup, is damaged, or has a password | `BadFile` | One text for each reason |
+| The secure storage does not take the PIN | `PinNotStored` | "This phone could not store the PIN safely. Nothing was changed" |
 
 ```dart
 Future<Result<T>> guard<T>(Future<T> Function() write) async {
   try {
     return Ok(await write());
+  } on FileSystemException catch (error, stack) {
+    final code = error.osError?.errorCode;
+    log('File error $code', stackTrace: stack);
+    return Err(code == 28 ? const StorageFull() : const StorageFailed());
   } on Exception catch (error, stack) {
     final cause = _unwrap(error);
     final code = cause is SqliteException ? cause.extendedResultCode : null;
@@ -341,18 +387,19 @@ A service hides one plugin behind a small interface. Tests replace it with a fak
 | `PhotoStore` | `image_picker` and the photo files | M4 |
 | `Notifications` | `flutter_local_notifications` and `timezone` | M5 |
 | `SecureStore` | `flutter_secure_storage` | M6 |
-| `Biometrics` | `local_auth` | M6 |
+| `PhoneLock` | `local_auth`: fingerprint, face, and the phone's own screen lock | M6 |
+| `ScreenPrivacy` | A few lines in `MainActivity.kt` that hide the app in the list of recent apps | M6 |
 | `FileDialog` | `flutter_file_dialog` | M6 |
 
 ## Start of the app
 
 1. `bootstrap()` installs the handler for unexpected errors.
-2. It opens the database. If the version is old, it makes a copy and migrates.
+2. It opens the services of the phone, then the database. If the version is old, it makes a copy and migrates.
 3. `injection.dart` connects interfaces and implementations.
-4. The app is shown. From M6 on, the lock comes first.
-5. After the first frame, the app deletes photo files that no entry uses any more. From M5 on it also creates recurring entries that are due and plans the reminders, and it creates due entries again when it comes back to the front.
+4. It reads the settings and the lock. The app is shown, and if there is a PIN, the lock covers it from the first picture on.
+5. After the first frame, the app deletes photo files that no entry uses any more and what an interrupted backup has left behind. It also creates recurring entries that are due and plans the reminders. It creates due entries again when it comes back to the front, and after a restore.
 
-If step 2 fails, a page explains the problem and offers "Try again". From M6 on, it can also save a copy of the data. The app never deletes the data and never starts with an empty database instead.
+If step 2 fails, a page explains the problem and offers "Try again". It offers no copy of the data, because that would be a way around the app lock. The app never deletes the data and never starts with an empty database instead.
 
 There is **no work in the background.** Android and the phone makers limit it, and it would need extra permissions. Recurring entries are created at the next start with their correct dates, so the result is the same.
 
@@ -377,7 +424,7 @@ There is **no work in the background.** Android and the phone makers limit it, a
 | `/plan/goals/:id`, `/plan/goals/:id/add` | One goal, and the form for a contribution |
 | `/plan/recurring/:id` | The form of a recurring transaction. There is no page in between |
 | `…/new`, `…/:id/edit` | The forms for accounts, categories, budgets, goals and recurring transactions |
-| `/settings`, `/settings/categories`, `/settings/security`, `/settings/backup` | Settings, opened with the gear button |
+| `/settings`, `/settings/categories`, `/settings/security`, `/settings/backup`, `/settings/backup/import` | Settings, opened with the gear button |
 
 The add button is on every tab. "Manage categories" is also inside the category picker, where people miss a category. A page gets an id and never a whole object, so it always shows the stored state.
 
@@ -394,6 +441,8 @@ The add button is on every tab. "Manage categories" is also inside the category 
 | Undo saves the entry again | A "deleted" mark on each row | No query can forget to leave deleted rows out | Undo ends when the message disappears |
 | One base class for all forms, and one for all pages with live data | The same code in each Cubit | A second tap, a failed read and lost text are handled in one place | Two classes with a type parameter to understand first |
 | Reports compare a running month with the whole month before, and say so | Comparing the same number of days | Rent and salary come on fixed days, so half a month is not half of the money | The percentage means little on the 2nd of a month. The words "so far" and "the whole of" are always there |
+| The lock lies over the app | A lock page in the router | No link and no back button gets around it, and a half-filled form survives | The gate has to handle the back button, the keyboard and screen readers itself |
+| Slow work on files runs in another isolate | Doing it at once | The screen keeps moving while a backup is packed | The function may only use plain values. An open database cannot travel along |
 | Use cases only for rules | One for every action | Less code that only passes a call on | Two kinds of calls in a BLoC, and one rule to explain it |
 
 ## What was tried out

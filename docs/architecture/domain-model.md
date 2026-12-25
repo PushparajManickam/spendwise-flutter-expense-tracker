@@ -60,7 +60,7 @@ Four small types replace bare numbers and dates. The compiler then refuses to ad
 | `RecurringTransaction` | id, details, amount, account, note, frequency, start, end, next due date, reminder, created at | Uses the same `details` as a transaction |
 | `SavingsGoal` | id, name, target, target date, account, archived at, created at | "Completed" is not a field. It follows from the contributions |
 | `GoalContribution` | id, goal, amount, date, created at | Only for goals without an account |
-| `AppSettings` | first day of month and week, theme, reminder time | From M6 also the time of the last backup |
+| `AppSettings` | first day of month and week, theme, reminder time | The time of the last backup is stored beside them, but belongs to the backup |
 
 An entity does not know its balance or its progress. Those are results, and they come with the lists that need them: `AccountBalance` is an account with its balance, `GoalProgress` a goal with the amount saved.
 
@@ -283,7 +283,36 @@ The repositories for accounts and categories also have `usedBy(id)`. It returns 
 
 Two use cases of the first plan are not there. `PlanReminders` became the function `dueReminders`, because the only other step is one call of the service. `WatchReport` became `ReportCalendar`, because everything else is a single read.
 
-The interfaces for the PIN, for backup files and for notifications are in [security and backup](security-and-backup.md) and in the [architecture](architecture.md#services). They hide a plugin, not the database.
+Milestone 6:
+
+```dart
+abstract interface class BackupRepository {
+  /// When a backup was last saved, and again after every change.
+  Stream<DateTime?> watchLast();
+
+  Future<DataSummary> current();
+
+  /// Writes one file with all data and photos, and reads it once to be sure.
+  Future<Result<File>> create({String? password});
+
+  /// The user has put the file somewhere.
+  Future<Result<void>> markSaved();
+
+  /// Reads and checks a backup. The data of the app stays as it is.
+  Future<Result<OpenedBackup>> open(File file, {String? password});
+
+  /// Replaces all data: completely, or not at all.
+  Future<Result<void>> restore(OpenedBackup backup);
+
+  /// Deletes the files that [create] and [open] have left behind.
+  Future<void> cleanUp();
+
+  /// Deletes all data and photos, and begins like a new app.
+  Future<Result<void>> eraseAll();
+}
+```
+
+Two small ones do not deserve the name repository: `LockStore` keeps the PIN check, and `ImportStore` adds all imported entries or none. The interfaces that hide a plugin are in the [architecture](architecture.md#services).
 
 ## Use cases
 
@@ -305,10 +334,11 @@ A use case is one action of the user that has a rule or more than one step.
 | `CreateDueTransactions` | Counts first and asks if there are more than 100, then creates | M5 |
 | `SaveGoal` | Checks name, target and date | M5 |
 | `AddContribution` | A transfer or a plain record, depending on the goal | M5 |
-| `SetPin`, `Unlock` | See [app lock](security-and-backup.md#app-lock) | M6 |
-| `CreateBackup`, `RestoreBackup` | See [backup](security-and-backup.md#backup) | M6 |
-| `ExportCsv`, `ImportCsv` | See [export and import](security-and-backup.md#export-and-import) | M6 |
-| `EraseAllData` | Deletes data, photos, PIN and reminders | M6 |
+| `AppLock` | Counts an attempt before it checks it, and makes the next one wait ([rules](security-and-backup.md#app-lock)) | M6 |
+| `EntryExchange` | Export, the preview of an import, and adding the chosen lines ([rules](security-and-backup.md#export-and-import)) | M6 |
+| `EraseAllData` | Deletes the data and the photos, and only then the PIN. The reminders follow by themselves | M6 |
+
+The first plan had `SetPin`, `Unlock`, `ExportCsv` and `ImportCsv` as single classes. Each pair shares its rules and its parts, so each became one class. Creating and restoring a backup has many steps but no rule of its own, so it is in `BackupRepository`.
 
 ## Where a rule is checked
 

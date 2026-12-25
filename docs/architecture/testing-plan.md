@@ -37,7 +37,7 @@ Each rule in the [requirements](requirements.md) gets at least one test. Its nam
 Three kinds of tests protect the calculations:
 
 1. **Known answers.** Small examples that a person can check, for example: an opening balance of ₹1,000, an expense of ₹250 and a refund of ₹50 leave ₹800.
-2. **A second calculation.** The dashboard and the report of a month are two separate calculations too, and a test compares them with random entries.  Random entries are added, changed and deleted, thousands of times. A very simple loop in the test calculates the balances again, without the app's code. Both must agree. The random numbers start from a fixed value, so a failure can be repeated.
+2. **A second calculation.** The dashboard and the report of a month are two separate calculations too, and a test compares them with random entries. Random entries are added, changed and deleted, thousands of times. A very simple loop in the test calculates the balances again, without the app's code. Both must agree. The random numbers start from a fixed value, so a failure can be repeated.
 3. **Rules that always hold.** Total balance = all opening balances + income − spending. A transfer never changes the total.
 
 ## Time
@@ -53,6 +53,33 @@ Drift stores the structure of every version in the repository. The tests start w
 - Flutter's own checks for labels and touch areas run on every page, in light and dark theme. The contrast is calculated from the colours themselves.
 - Every page is also drawn with 200% text on a narrow screen. Text that does not fit makes the test fail.
 - A test language puts brackets around every text. A text without brackets on a page was written directly in the code.
+
+## App lock, backup and import
+
+- **Lock.** The tests move the clock: after wrong attempts, during a wait, back and forward, and after a restart in the middle of a wait. The whole app is locked and unlocked with a half-filled form below, and the back button must not reach that form.
+- **Backup.** Two complete sides, "old phone" and "new phone", each with its own database and photos. After a restore, every row of every table is the same. Damaged, cut off, foreign, newer and manipulated files are all refused, and afterwards every row is compared again.
+- **Erase.** The test searches the remaining files byte by byte for a name that was stored before.
+- **Import.** Notes with quotes, line breaks, formulas, Hindi and emoji come back exactly as they were.
+
+## Speed
+
+`integration_test/speed_test.dart` fills a separate file with 10,000 entries of three years and opens the pages of the real app. It fails if a page needs more than two seconds. The results on a Linux server, in a profile build, which is as fast as a release:
+
+| Action | Time |
+|---|---|
+| Start until the figures are there | 136 ms |
+| Open the list | 74 ms |
+| Search, of which 300 ms are waiting for the next letter | 324 ms |
+| Open the reports | 96 ms |
+| Open the accounts | 42 ms |
+
+In a unit test on the same server, with the same number of entries: export 370 ms, preview of an import 460 ms, adding all of it 346 ms, backup with a password 290 ms, reading and checking it 146 ms, restore 82 ms.
+
+With a phone connected, this measures the real thing:
+
+```bash
+flutter drive --profile --driver=test_driver/integration_test.dart --target=integration_test/speed_test.dart
+```
 
 ## Structure
 
@@ -94,4 +121,4 @@ For the architecture, two throwaway projects were built and tested. They are not
 | Database: tables, queries, budgets, recurring entries, migration, backup and restore | 91 tests passed ([details](database-design.md#what-was-tested)) |
 | One complete path with the planned packages: form, Cubit, use case, repository, SQLite, list | 16 tests passed ([details](architecture.md#what-was-tried-out)) |
 
-These tests became the first ones of the app in M3 to M5. The ones for backup and restore follow in M6.
+These tests became the first ones of the app in M3 to M6.
