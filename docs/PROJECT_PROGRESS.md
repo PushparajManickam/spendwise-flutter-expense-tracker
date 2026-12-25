@@ -1,18 +1,16 @@
 # Project progress
 
-Last updated: 24 December 2026
+Last updated: 25 December 2026
 
 | Milestone | Status |
 |---|---|
 | 1. Research | Finished. The hands-on phone test is still open |
-| 2. Architecture | **Documents finished, waiting for approval** |
-| 3. Project foundation | Not started |
+| 2. Architecture | Finished |
+| 3. Project foundation | **Finished.** Not yet run on a phone |
 | 4. Core features | Not started |
 | 5. Advanced features | Not started |
 | 6. Production readiness | Not started |
 | 7. GitHub | The repository exists. README, screenshots and the final checks are still to do |
-
-There is no app code yet. The brief asks for research and architecture first.
 
 SpendWise is inspired by an existing money app, called "the reference app" here. The research about it is private and not part of this repository.
 
@@ -21,12 +19,13 @@ SpendWise is inspired by an existing money app, called "the reference app" here.
 | No. | Issue | Needed before | Who |
 |---|---|---|---|
 | 1 | Do the 22 hands-on checks of the reference app on a phone | Helpful before the screens of Milestone 4, but nothing waits for them | Project owner |
-| 2 | Is Flutter 3.50.2 installed through FVM on the PC? See the commands below | Milestone 3 | Project owner |
-| 3 | Is the name "SpendWise" free? Which application ID? The ID cannot change after publishing | The first release. Milestone 3 can start with a placeholder | Project owner |
+| 2 | Is Flutter 3.50.2 installed through FVM on the PC? See the commands below | The first run on the PC | Project owner |
+| 3 | Is the name "SpendWise" free? Which application ID? The ID cannot change after publishing. For now it is `io.github.pushparajmanickam.spendwise` | The first release | Project owner |
 | 4 | REA is not tested on Windows | Milestone 6 | Both |
 | 5 | The signature on REA's npm build record is not verified, because a server is blocked in the cloud environment used so far | Before connecting REA to an AI agent | Project owner |
-| 6 | No Android build has run yet. The Android tools come from `dl.google.com`, which is blocked in the cloud environment used so far | Milestone 3 | Project owner allows the address, or builds on the PC |
-| 7 | Nothing has run on a phone, so all times are from a server | Milestone 4 for the first run, Milestone 6 for the speed limits | Both |
+| 7 | Nothing has run on a phone. The app ran on Linux, and the Android file was built and inspected | Best before Milestone 4. Speed limits in Milestone 6 | Project owner |
+| 8 | The release file is signed with the debug key. A store needs a real key, which never goes into the repository | Milestone 6 | Both |
+| 9 | No iOS build yet. It needs a Mac | An iOS release | Project owner |
 
 These commands only read the setup:
 
@@ -59,8 +58,42 @@ flutter doctor -v
 | 11 | No work in the background | [Start of the app](architecture/architecture.md#start-of-the-app) |
 | 12 | Only the date gets an index for speed. The research had suggested account and category too | [Indexes](architecture/database-design.md#indexes) |
 | 13 | The research stays out of this repository. Its Git history starts new, without the earlier local commits | The terms of the reference app restrict what may be published about it, and the earlier commits contain the research |
+| 14 | Three tabs until Milestone 5, with an honest "not built yet" | Tabs for budgets and reports appear with their pages |
+| 15 | Code that a tool generates is not in the repository | It would hide real changes. The [README](../README.md#run-the-app) has the command. The stored version of the tables is in the repository, because migrations need it |
+| 16 | No comparison of pictures in tests | Fonts look slightly different on each system, so such tests fail without a mistake. Tests check sizes, contrast and texts instead |
+| 17 | Own colours and the font Anek Latin | [Design system](architecture/design-system.md) |
 
 More decisions with their price are in the [architecture](architecture/architecture.md#decisions).
+
+## Milestone 3: foundation
+
+### What the plan asked for
+
+| Task | Status | Where |
+|---|---|---|
+| Flutter project, packages, strict checks | Done | `pubspec.yaml`, `analysis_options.yaml` |
+| Database version 1 with the first data | Done | `lib/core/database/` |
+| Light and dark theme, reusable widgets | Done | [Design system](architecture/design-system.md) |
+| App icon and start screen | Done. The iOS files are created but not built | `android/app/src/main/res/`, `ios/Runner/` |
+| Navigation, texts in a translation file | Done for three tabs, settings and unknown addresses | `lib/core/routing/`, `lib/l10n/app_en.arb` |
+| Types for money and dates | Done | `lib/shared/models/` |
+| One feature through all layers (S3) | Done | `lib/features/settings/` |
+| Start of the app, page for a failed start | Done | `lib/bootstrap.dart`, `lib/app.dart` |
+| First Android build | Done, debug and release | |
+
+### Checks run
+
+| Check | Result |
+|---|---|
+| `flutter analyze` | No findings. Ten rules for silent mistakes count as errors, and each one was tried with a planted mistake |
+| `flutter test` | 208 tests passed |
+| Integration test on Linux, with the real file and a restart | Passed |
+| Import rules between the layers | Checked by a test. Four of the five rules were tried with a planted mistake. The rule between two features follows with the second feature |
+| Release file for Android | Android 7.0 or newer, no internet permission, no cloud copy, font licence included, 56 MB |
+| REA on the release file | Dart 3.14.2, as expected |
+| On a phone | **Not run** (issue 7) |
+
+The tests found two mistakes in the design of Milestone 2. An interrupted first start left a file that never opened again. And a full phone showed the general text instead of the right one. Both are fixed, and a test covers each.
 
 ## Milestone 2: architecture
 
@@ -129,13 +162,12 @@ Files created: the 11 private research documents, `docs/rea-usage.md` and this f
 | Diagrams | 7 drawn in a browser, none broken |
 | Private data and secrets | None found |
 
-## Next: Milestone 3, foundation
+## Next: Milestone 4, core features
 
-- The Flutter project itself, with the packages this milestone needs and strict code checks.
-- Version 1 of the database, with the first categories and the account "Cash".
-- Light and dark theme and the first reusable widgets, as an original design system.
-- Navigation, texts in a translation file, and the shared types for money and dates.
-- One small feature through all layers, to prove the structure: the theme setting (S3).
-- Tests for all of it, and the first Android build.
+- Accounts: list, balances, history, the form, archive.
+- Categories: list, form, icons and colours.
+- Transactions: form, list, search, filters, delete with Undo, transfers, photos.
+- Dashboard with real figures.
+- Unit, repository, BLoC, widget and integration tests for each of them.
 
-No screens for transactions, accounts or categories yet. They are Milestone 4.
+It is the largest milestone, so it is built and committed feature by feature. Budgets, recurring transactions, goals and reports are Milestone 5.

@@ -92,7 +92,7 @@ A folder is created when it gets its first file. Empty folders would only sugges
 
 ## Important files
 
-The most important files and their single job. All of them follow in M3 and M4.
+The most important files and their single job. The ones for transactions and `queries.drift` follow in M4. The colours and widgets are in the [design system](design-system.md).
 
 | File | Job |
 |---|---|
@@ -100,7 +100,9 @@ The most important files and their single job. All of them follow in M3 and M4.
 | `injection.dart` | The only list of "this interface, that class" |
 | `core/database/tables.drift` | The tables from the [database design](database-design.md) |
 | `core/database/queries.drift` | All queries with sums and joins. Drift checks them while building |
-| `core/database/app_database.dart` | Version number, migrations, connection settings, `watchTogether` |
+| `core/database/app_database.dart` | Version number, migrations, the first start. From M4 on also `watchTogether` |
+| `core/database/open_database.dart` | Where the file is, and the connection settings |
+| `core/database/first_data.dart` | The account "Cash" and the first categories |
 | `core/database/guard.dart` | Turns a database error into a `Failure`. No other file knows SQLite's error codes |
 | `core/errors/result.dart`, `failure.dart` | The two types every write returns |
 | `core/errors/failure_text.dart` | One text for each `Failure`. Only the texts for wrong fields are in the forms |
@@ -255,8 +257,7 @@ Future<Result<T>> guard<T>(Future<T> Function() write) async {
   try {
     return Ok(await write());
   } on Exception catch (error, stack) {
-    // From a background isolate the error arrives in a wrapper.
-    final cause = error is DriftRemoteException ? error.remoteCause : error;
+    final cause = _unwrap(error);
     final code = cause is SqliteException ? cause.extendedResultCode : null;
     log('Database error $code', stackTrace: stack);
     return Err(switch (code) {
@@ -269,6 +270,7 @@ Future<Result<T>> guard<T>(Future<T> Function() write) async {
 }
 ```
 
+- `_unwrap` finds the error of SQLite itself. The background isolate puts it in a wrapper. So does a database transaction that SQLite has already taken back, which is what happens on a full phone. A test with a full database showed the second case.
 - `Failure` is a sealed class, and `failure_text.dart` has a `switch` without `default`. A new failure without a text does not compile.
 - The log contains the error number only. The full message could include a note or an amount.
 - A bug in the code is not turned into a `Failure`. It reaches the handler in `bootstrap.dart`, and the screen shows its error state. Hiding it would only make it harder to find.
@@ -330,7 +332,7 @@ The add button is on every tab. "Manage categories" is also inside the category 
 | Screens watch the database | Reloading after each save | Nobody can forget to reload | The query runs again after every change |
 | All SQL in `core/database/` | SQL inside each feature | Reports need tables of several features | One folder that many features depend on |
 | `Result` for expected problems | Exceptions | The compiler checks that they are handled | A `switch` at each call |
-| `get_it` only in `injection.dart` and the router | `get_it` everywhere | Every class shows in its constructor what it needs | A few more parameters |
+| `get_it` only in `injection.dart` and `bootstrap.dart` | `get_it` everywhere | Every class shows in its constructor what it needs | A few more parameters |
 | Undo saves the entry again | A "deleted" mark on each row | No query can forget to leave deleted rows out | Undo ends when the message disappears |
 | Use cases only for rules | One for every action | Less code that only passes a call on | Two kinds of calls in a BLoC, and one rule to explain it |
 
@@ -338,4 +340,4 @@ The add button is on every tab. "Manage categories" is also inside the category 
 
 The path of data flow 1 was built once as a trial, with the planned packages and Flutter 3.50.2. It covered the form, Cubit, use case, repository, SQLite and the list. Its 16 tests passed, and `flutter analyze` reported no errors or warnings. The Dart code in this document is taken from it.
 
-The trial is not in the repository. Nothing has run on a phone yet.
+The trial is not in the repository. Since M3 the app itself proves the structure with a smaller path: the theme setting, from the page over `SettingsCubit` and `SettingsRepository` to the table, and back as a live update. Nothing has run on a phone yet.

@@ -93,7 +93,7 @@ Results of the check:
 - No plugin asks for the internet permission. `timezone` brings a network package along, but SpendWise never calls it, and without the permission it could not connect.
 - `flutter_file_dialog` and `hashlib` have few users compared with the others. Each sits behind a small interface or in one file, so it can be replaced in one place.
 
-**Not checked:** a build for Android. The Android tools could not be downloaded here. This is the first step of M3.
+**Android build:** done in M3 with Flutter 3.50.2. The release file has no internet permission and is 56 MB, because it contains the code for three kinds of processors. A store sends each phone only one of them.
 
 ## Settings the packages need on Android
 

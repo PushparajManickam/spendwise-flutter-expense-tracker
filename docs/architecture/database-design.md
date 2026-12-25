@@ -372,6 +372,8 @@ An index makes some reads faster and every save a little slower. So each one nee
 
 Every change is one database transaction: all of it is stored, or nothing.
 
+The **first start** is one too: tables, the first account, the first categories and the version number. Drift alone creates the tables one by one and stores the version last. A test cut that off in the middle, and every later start failed, because half of the tables already existed. Now the next start simply begins again.
+
 ## Migrations
 
 | Version | Milestone | Content |

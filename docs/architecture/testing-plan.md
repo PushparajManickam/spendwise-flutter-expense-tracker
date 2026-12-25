@@ -94,4 +94,4 @@ For the architecture, two throwaway projects were built and tested. They are not
 | Database: tables, queries, budgets, recurring entries, migration, backup and restore | 91 tests passed ([details](database-design.md#what-was-tested)) |
 | One complete path with the planned packages: form, Cubit, use case, repository, SQLite, list | 16 tests passed ([details](architecture.md#what-was-tried-out)) |
 
-These tests become the first ones of the app in M3 to M5.
+These tests become the first ones of the app in M3 to M5. The table rules, the first start and the money rules are already there.

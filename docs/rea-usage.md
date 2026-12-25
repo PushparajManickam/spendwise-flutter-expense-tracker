@@ -77,11 +77,13 @@ Three safe targets were used: the ApiDemos 6.0.18 test app from Appium (Apache-2
 | M6, release build | `inspect-apk-signature` | Is it signed with the release key and not the debug key? |
 | M6, release build | `inspect-dart-aot` | Are class names still readable after obfuscation? |
 
+The first check is done. On 25 December 2026, REA 7.2.0 found Dart 3.14.2 (stable) in the release file of Milestone 3, for all three kinds of processors. That is the version that belongs to Flutter 3.50.2. SHA-256 of the file: `2c69089eecbce83522028231b6d868a21c7c7819720205bf4ba30a6f76515c36`. The file is not published, and a new build can have another number.
+
 These checks add to the automated tests. They do not replace them.
 
 ## Setting it up on the Windows PC
 
-This can wait until SpendWise has a build. These steps follow REA's [installation guide](https://github.com/morluto/rea/blob/main/docs/getting-started/installation.md) and [Android guide](https://github.com/morluto/rea/blob/main/docs/guides/android/android-analysis.md).
+These steps follow REA's [installation guide](https://github.com/morluto/rea/blob/main/docs/getting-started/installation.md) and [Android guide](https://github.com/morluto/rea/blob/main/docs/guides/android/android-analysis.md).
 
 1. Check Node.js. REA needs 24.22.1 or later in the 24 line, or 26.12.1 or later. Version 22.23.4 or later in the 22 line also runs REA, but not the SQLite command.
 
