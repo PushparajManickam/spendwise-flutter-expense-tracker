@@ -18,7 +18,8 @@ void main() {
   blocTest<SettingsCubit, SettingsState>(
     'S3: shows the new theme once it is stored',
     build: () => SettingsCubit(repository, defaultSettings),
-    act: (cubit) => cubit.changeTheme(ThemeChoice.dark),
+    act: (cubit) =>
+        cubit.change(defaultSettings.copyWith(theme: ThemeChoice.dark)),
     skip: 1, // The first state repeats the stored settings.
     expect: () => [shown(ThemeChoice.dark)],
   );
@@ -27,8 +28,8 @@ void main() {
     'S3: after two quick taps, the shown theme is the stored one',
     build: () => SettingsCubit(repository, defaultSettings),
     act: (cubit) => Future.wait([
-      cubit.changeTheme(ThemeChoice.dark),
-      cubit.changeTheme(ThemeChoice.light),
+      cubit.change(defaultSettings.copyWith(theme: ThemeChoice.dark)),
+      cubit.change(defaultSettings.copyWith(theme: ThemeChoice.light)),
     ]),
     verify: (cubit) {
       expect(repository.stored.theme, ThemeChoice.light);
@@ -41,8 +42,8 @@ void main() {
     setUp: () => repository.failure = const StorageFull(),
     build: () => SettingsCubit(repository, defaultSettings),
     act: (cubit) async {
-      await cubit.changeTheme(ThemeChoice.dark);
-      await cubit.changeTheme(ThemeChoice.dark);
+      await cubit.change(defaultSettings.copyWith(theme: ThemeChoice.dark));
+      await cubit.change(defaultSettings.copyWith(theme: ThemeChoice.dark));
     },
     skip: 1,
     expect: () => [failed, const SettingsState(defaultSettings), failed],

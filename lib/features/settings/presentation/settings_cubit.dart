@@ -32,13 +32,11 @@ class SettingsCubit extends Cubit<SettingsState> {
   final SettingsRepository _repository;
   late final StreamSubscription<AppSettings> _stored;
 
-  Future<void> changeTheme(ThemeChoice theme) async {
+  Future<void> change(AppSettings settings) async {
     // Without this, a second failure would equal the first, and the screen
     // would say nothing.
     emit(SettingsState(state.settings));
-    final result = await _repository.save(
-      state.settings.copyWith(theme: theme),
-    );
+    final result = await _repository.save(settings);
     if (isClosed) return;
     if (result case Err(:final failure)) {
       emit(SettingsState(state.settings, failure: failure));

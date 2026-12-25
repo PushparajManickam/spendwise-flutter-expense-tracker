@@ -13,10 +13,14 @@ final class const AppSettings({
   /// 1 is Monday and 7 is Sunday, as in [DateTime.weekday].
   required final int weekStartDay,
 }) extends Equatable {
-  AppSettings copyWith({ThemeChoice? theme}) => AppSettings(
+  AppSettings copyWith({
+    ThemeChoice? theme,
+    int? monthStartDay,
+    int? weekStartDay,
+  }) => AppSettings(
     theme: theme ?? this.theme,
-    monthStartDay: monthStartDay,
-    weekStartDay: weekStartDay,
+    monthStartDay: monthStartDay ?? this.monthStartDay,
+    weekStartDay: weekStartDay ?? this.weekStartDay,
   );
 
   @override
