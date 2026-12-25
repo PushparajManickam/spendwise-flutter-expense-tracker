@@ -26,7 +26,6 @@ class SettingsCubit extends Cubit<SettingsState> {
   new(this._repository, AppSettings first) : super(SettingsState(first)) {
     _stored = _repository.watch().listen(
       (settings) => emit(SettingsState(settings)),
-      onError: addError,
     );
   }
 

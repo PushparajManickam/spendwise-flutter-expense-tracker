@@ -159,4 +159,20 @@ void main() {
       await db.close();
     }
   });
+
+  test(
+    'a file from a newer version of the app is refused, not changed',
+    () async {
+      file.parent.createSync(recursive: true);
+      final old = AppDatabase(NativeDatabase(file));
+      await old.customStatement('PRAGMA user_version = 99');
+      await old.close();
+      final before = file.readAsBytesSync();
+
+      final db = AppDatabase(NativeDatabase(file));
+      await expectLater(countCategories(db), throwsException);
+      await db.close();
+      expect(file.readAsBytesSync(), before);
+    },
+  );
 }
