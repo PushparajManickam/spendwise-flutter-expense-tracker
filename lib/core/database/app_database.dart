@@ -48,10 +48,15 @@ class AppDatabase extends _$AppDatabase {
   Stream<T> watchTogether<T>(
     Set<ResultSetImplementation<dynamic, dynamic>> tables,
     Future<T> Function() read,
-  ) => customSelect(
-    'SELECT 1',
-    readsFrom: tables,
-  ).watch().asyncMap((_) => transaction(read));
+  ) {
+    // Drift gives the same stream to everyone with the same SQL text, whatever
+    // tables they name. So the names have to be a part of the text.
+    final names = [for (final table in tables) table.entityName]..sort();
+    return customSelect(
+      'SELECT 1 /* ${names.join(', ')} */',
+      readsFrom: tables,
+    ).watch().asyncMap((_) => transaction(read));
+  }
 }
 
 /// Budgets, recurring transactions and goals. It only adds, so no entry of the
