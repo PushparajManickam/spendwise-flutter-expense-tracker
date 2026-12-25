@@ -11,12 +11,21 @@ import 'package:spendwise/features/accounts/domain/account_repository.dart';
 import 'package:spendwise/features/accounts/domain/archive_account.dart';
 import 'package:spendwise/features/accounts/domain/correct_balance.dart';
 import 'package:spendwise/features/accounts/domain/save_account.dart';
+import 'package:spendwise/features/budgets/data/drift_budget_repository.dart';
+import 'package:spendwise/features/budgets/domain/budget_alerts.dart';
+import 'package:spendwise/features/budgets/domain/budget_repository.dart';
+import 'package:spendwise/features/budgets/domain/remove_budget.dart';
+import 'package:spendwise/features/budgets/domain/set_budget_limit.dart';
 import 'package:spendwise/features/categories/data/drift_category_repository.dart';
 import 'package:spendwise/features/categories/domain/archive_category.dart';
 import 'package:spendwise/features/categories/domain/category_repository.dart';
 import 'package:spendwise/features/categories/domain/save_category.dart';
 import 'package:spendwise/features/dashboard/data/drift_dashboard_repository.dart';
 import 'package:spendwise/features/dashboard/domain/dashboard.dart';
+import 'package:spendwise/features/goals/data/drift_goal_repository.dart';
+import 'package:spendwise/features/goals/domain/add_contribution.dart';
+import 'package:spendwise/features/goals/domain/goal_repository.dart';
+import 'package:spendwise/features/goals/domain/save_goal.dart';
 import 'package:spendwise/features/recurring/data/drift_recurring_repository.dart';
 import 'package:spendwise/features/recurring/domain/create_due_transactions.dart';
 import 'package:spendwise/features/recurring/domain/recurring_repository.dart';
@@ -52,8 +61,17 @@ void configureDependencies(
     () => DriftAccountRepository(di(), di(), now),
   )
   ..registerLazySingleton<DashboardRepository>(
-    () => DriftDashboardRepository(di(), di(), di(), di(), now),
+    () => DriftDashboardRepository(di(), di(), di(), di(), di(), now),
   )
+  ..registerLazySingleton<BudgetRepository>(
+    () => DriftBudgetRepository(di(), di(), now),
+  )
+  ..registerLazySingleton(() => SetBudgetLimit(di(), now, newId))
+  ..registerLazySingleton(() => RemoveBudget(di()))
+  ..registerLazySingleton(() => CheckBudgetAlerts(di()))
+  ..registerLazySingleton<GoalRepository>(() => DriftGoalRepository(di(), now))
+  ..registerLazySingleton(() => SaveGoal(di(), now, newId))
+  ..registerLazySingleton(() => AddContribution(di(), di(), now, newId))
   ..registerLazySingleton<RecurringRepository>(
     () => DriftRecurringRepository(di(), now, newId),
   )
@@ -79,6 +97,13 @@ Widget provideDependencies(GetIt di, {required Widget child}) =>
         RepositoryProvider<TransactionRepository>.value(value: di()),
         RepositoryProvider<AccountRepository>.value(value: di()),
         RepositoryProvider<DashboardRepository>.value(value: di()),
+        RepositoryProvider<BudgetRepository>.value(value: di()),
+        RepositoryProvider<SetBudgetLimit>.value(value: di()),
+        RepositoryProvider<RemoveBudget>.value(value: di()),
+        RepositoryProvider<CheckBudgetAlerts>.value(value: di()),
+        RepositoryProvider<GoalRepository>.value(value: di()),
+        RepositoryProvider<SaveGoal>.value(value: di()),
+        RepositoryProvider<AddContribution>.value(value: di()),
         RepositoryProvider<RecurringRepository>.value(value: di()),
         RepositoryProvider<ArchiveAccount>.value(value: di()),
         RepositoryProvider<ArchiveCategory>.value(value: di()),

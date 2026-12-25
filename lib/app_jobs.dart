@@ -10,6 +10,8 @@ import 'package:spendwise/core/helpers/format_date.dart';
 import 'package:spendwise/core/routing/routes.dart';
 import 'package:spendwise/core/services/notifications.dart';
 import 'package:spendwise/core/utils/clock.dart';
+import 'package:spendwise/features/budgets/domain/budget_alerts.dart';
+import 'package:spendwise/features/budgets/presentation/widgets/budget_row.dart';
 import 'package:spendwise/features/recurring/domain/create_due_transactions.dart';
 import 'package:spendwise/features/recurring/domain/due_reminders.dart';
 import 'package:spendwise/features/recurring/domain/recurring.dart';
@@ -20,8 +22,8 @@ import 'package:spendwise/shared/widgets/ask_before.dart';
 import 'package:spendwise/shared/widgets/on_resume.dart';
 import 'package:spendwise/shared/widgets/show_message.dart';
 
-/// What the app does without a page: it creates entries that are due and
-/// plans the reminders.
+/// What the app does without a page: it creates entries that are due, plans
+/// the reminders and warns about budgets.
 ///
 /// It watches the stored data. So no page has to remember to call it.
 class const AppJobs({
@@ -62,6 +64,7 @@ class _AppJobsState extends State<AppJobs> {
           _planReminders();
         }),
       );
+    _watching.add(context.read<CheckBudgetAlerts>().watch().listen(_warn));
     // After the first picture, so the start is not slower.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(
@@ -77,6 +80,30 @@ class _AppJobsState extends State<AppJobs> {
       unawaited(one.cancel());
     }
     super.dispose();
+  }
+
+  /// In the app and as a notification.
+  void _warn(List<BudgetAlert> alerts) {
+    if (!mounted) return;
+    final texts = context.texts;
+    final sentences = [
+      for (final (:item, :threshold) in alerts)
+        if (threshold == 80)
+          texts.budgetNear(budgetName(item.category, texts))
+        else
+          texts.budgetReached(budgetName(item.category, texts)),
+    ];
+    showMessage(context, sentences.join('\n'));
+    for (final sentence in sentences) {
+      unawaited(
+        _notifications.show((
+          kind: NoticeKind.budget,
+          group: texts.noticesBudgets,
+          title: texts.budget,
+          text: sentence,
+        )),
+      );
+    }
   }
 
   void _onResume() {

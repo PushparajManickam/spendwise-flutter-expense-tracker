@@ -10,6 +10,7 @@ import 'package:spendwise/shared/models/percent.dart';
 import 'package:spendwise/shared/widgets/amount_text.dart';
 import 'package:spendwise/shared/widgets/item_row.dart';
 import 'package:spendwise/shared/widgets/page_body.dart';
+import 'package:spendwise/shared/widgets/share_bar.dart';
 
 /// The five largest categories of the month, and the others together. A tap
 /// opens the entries behind a line.
@@ -69,20 +70,7 @@ class const _Share({
       title: name,
       subtitle: percent == null ? null : context.texts.percent(percent),
       trailing: AmountText(amount),
-      below: percent == null
-          ? null
-          // The percentage is already there as text.
-          : ExcludeSemantics(
-              child: LinearProgressIndicator(
-                // Refunds of another category can make a share larger than
-                // everything together.
-                value: (percent / 100).clamp(0, 1),
-                minHeight: 6,
-                borderRadius: const BorderRadius.all(Radius.circular(3)),
-                color: color,
-                backgroundColor: context.scheme.surfaceContainerHighest,
-              ),
-            ),
+      below: percent == null ? null : ShareBar(percent, color: color),
       onTap: () => context.go(
         Routes.filteredTransactions(
           category: categoryId,

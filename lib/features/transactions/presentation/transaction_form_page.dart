@@ -1,7 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/core/errors/failure_text.dart';
-import 'package:spendwise/core/errors/result.dart';
 import 'package:spendwise/core/extensions/build_context.dart';
 import 'package:spendwise/features/transactions/domain/save_transaction.dart';
 import 'package:spendwise/features/transactions/domain/transaction.dart';
@@ -13,37 +11,20 @@ import 'package:spendwise/shared/forms/draft_cubit.dart';
 import 'package:spendwise/shared/forms/draft_form.dart';
 import 'package:spendwise/shared/forms/fields.dart';
 import 'package:spendwise/shared/widgets/show_message.dart';
+import 'package:spendwise/shared/widgets/show_undo.dart';
 
 /// Adds or edits an entry.
 class const TransactionFormPage({super.key}) extends StatelessWidget {
   /// Closes the form and offers the undo on the page below.
   void _onDeleted(BuildContext context) {
-    final texts = context.texts;
     final entry = context.read<TransactionFormCubit>().deleted!;
     final repository = context.read<TransactionRepository>();
-    final messenger = ScaffoldMessenger.of(context);
-    final waits = MediaQuery.accessibleNavigationOf(context);
+    showUndo(
+      context,
+      text: context.texts.entryDeleted,
+      onUndo: () => repository.save(entry),
+    );
     closePage(context);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(texts.entryDeleted),
-          duration: const Duration(seconds: 8),
-          // With a screen reader, finding the button takes longer.
-          persist: waits,
-          action: SnackBarAction(
-            label: texts.undo,
-            onPressed: () async {
-              if (await repository.save(entry) case Err(:final failure)) {
-                messenger.showSnackBar(
-                  SnackBar(content: Text(failureText(failure, texts))),
-                );
-              }
-            },
-          ),
-        ),
-      );
   }
 
   @override

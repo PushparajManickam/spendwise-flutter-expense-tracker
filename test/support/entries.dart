@@ -3,9 +3,11 @@ import 'package:spendwise/core/errors/result.dart';
 import 'package:spendwise/core/utils/new_id.dart';
 import 'package:spendwise/features/accounts/data/drift_account_repository.dart';
 import 'package:spendwise/features/accounts/domain/account.dart';
+import 'package:spendwise/features/budgets/data/drift_budget_repository.dart';
 import 'package:spendwise/features/categories/data/drift_category_repository.dart';
 import 'package:spendwise/features/categories/domain/category.dart';
 import 'package:spendwise/features/dashboard/data/drift_dashboard_repository.dart';
+import 'package:spendwise/features/goals/data/drift_goal_repository.dart';
 import 'package:spendwise/features/recurring/data/drift_recurring_repository.dart';
 import 'package:spendwise/features/recurring/domain/recurring.dart';
 import 'package:spendwise/features/transactions/data/drift_transaction_repository.dart';
@@ -27,11 +29,14 @@ class TestData {
   late final categories = DriftCategoryRepository(db, testNow);
   late final transactions = DriftTransactionRepository(db, testNow);
   late final recurring = DriftRecurringRepository(db, testNow, newId);
+  late final budgets = DriftBudgetRepository(db, categories, testNow);
+  late final goals = DriftGoalRepository(db, testNow);
   late final dashboard = DriftDashboardRepository(
     db,
     accounts,
     categories,
     transactions,
+    budgets,
     testNow,
   );
 

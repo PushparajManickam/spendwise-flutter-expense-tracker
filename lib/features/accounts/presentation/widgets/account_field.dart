@@ -21,6 +21,9 @@ class const AccountField({
 
   /// Not offered: the other side of a transfer.
   final String? exceptId,
+
+  /// Set when the field may be empty again.
+  final VoidCallback? onRemoved,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -41,6 +44,7 @@ class const AccountField({
           value: selected?.name,
           leading: selected == null ? null : AccountIcon(selected.type),
           error: error,
+          onRemoved: onRemoved,
           onTap: () => unawaited(_choose(context, all)),
         );
       },

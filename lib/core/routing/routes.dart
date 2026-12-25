@@ -5,6 +5,7 @@ abstract final class Routes {
   static const transactions = '/transactions';
   static const plan = '/plan';
   static const recurringPlans = '/plan?show=recurring';
+  static const goals = '/plan?show=goals';
   static const accounts = '/accounts';
   static const settings = '/settings';
   static const categories = '/settings/categories';
@@ -32,6 +33,13 @@ abstract final class Routes {
   static String editAccount(String id) => '/accounts/$id/edit';
   static String correctBalance(String id) => '/accounts/$id/correct';
 
+  static const newBudget = '/plan/budgets/new';
+  static String budget(String id) => '/plan/budgets/$id';
+  static String editBudget(String id) => '/plan/budgets/$id/edit';
+  static const newGoal = '/plan/goals/new';
+  static String goal(String id) => '/plan/goals/$id';
+  static String editGoal(String id) => '/plan/goals/$id/edit';
+  static String contribute(String id) => '/plan/goals/$id/add';
   static const newRecurring = '/plan/recurring/new';
   static String recurring(String id) => '/plan/recurring/$id';
 

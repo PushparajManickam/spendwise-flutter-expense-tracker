@@ -14,12 +14,15 @@ import 'package:spendwise/core/routing/app_router.dart';
 import 'package:spendwise/core/routing/routes.dart';
 import 'package:spendwise/core/theme/app_theme.dart';
 import 'package:spendwise/features/accounts/domain/account.dart';
+import 'package:spendwise/features/budgets/domain/budget.dart';
+import 'package:spendwise/features/goals/domain/goal.dart';
 import 'package:spendwise/features/recurring/domain/recurring.dart';
 import 'package:spendwise/features/settings/presentation/settings_cubit.dart';
 import 'package:spendwise/features/transactions/domain/transaction.dart';
 import 'package:spendwise/injection.dart';
 import 'package:spendwise/l10n/app_localizations.dart';
 import 'package:spendwise/shared/models/money.dart';
+import 'package:spendwise/shared/models/year_month.dart';
 
 import 'support/app.dart';
 import 'support/database.dart';
@@ -296,6 +299,60 @@ void main() {
         testToday,
       ),
     );
+    for (final (id, category, limit) in [
+      ('all', null, 999999999999),
+      ('snacks', 'snacks', 100),
+      ('books', 'books', 25000),
+    ]) {
+      ok(
+        await data.budgets.save(
+          Budget(
+            id: id,
+            categoryId: category,
+            createdAt: testNow(),
+            limits: [
+              for (final month in ['2026-05', '2026-12'])
+                BudgetLimit(
+                  month: YearMonth.parse(month),
+                  onlyThisMonth: month == '2026-12',
+                  limit: Money(limit),
+                ),
+            ],
+          ),
+        ),
+      );
+    }
+    for (final (id, account, target) in [
+      ('trip', 'bank', 999999999999),
+      ('house', null, 100),
+    ]) {
+      ok(
+        await data.goals.save(
+          SavingsGoal(
+            id: id,
+            name: 'A goal with quite a long name $id',
+            target: Money(target),
+            targetDate: testToday,
+            accountId: account,
+            createdAt: testNow(),
+          ),
+        ),
+      );
+    }
+    await data.add(
+      entry(details: const Transfer('bank', goalId: 'trip'), paise: 100),
+    );
+    ok(
+      await data.goals.saveContribution(
+        GoalContribution(
+          id: 'c',
+          goalId: 'house',
+          amount: Money.max,
+          date: testToday,
+          createdAt: testNow(),
+        ),
+      ),
+    );
     final accounts = [
       for (final item in await data.accounts.balances()) item.account,
     ];
@@ -372,6 +429,7 @@ void main() {
           item.account.name,
         for (final category in await app.data.categories.all()) category.name,
         'A note with some words',
+        for (final one in await app.data.goals.watchAll().first) one.goal.name,
       },
     );
     final formatted = RegExp(
@@ -435,6 +493,18 @@ final List<String> _pages = [
     until: '2026-08-01',
   ),
   Routes.filteredTransactions(category: 'nothing'),
+  Routes.plan,
+  Routes.newBudget,
+  Routes.budget('all'),
+  Routes.editBudget('all'),
+  Routes.budget('nowhere'),
+  Routes.goals,
+  Routes.newGoal,
+  Routes.goal('trip'),
+  Routes.editGoal('trip'),
+  Routes.contribute('trip'),
+  Routes.goal('house'),
+  Routes.contribute('house'),
   Routes.recurringPlans,
   Routes.newRecurring,
   Routes.recurring('rent'),

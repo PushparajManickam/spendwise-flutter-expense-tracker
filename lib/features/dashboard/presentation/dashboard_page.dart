@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +8,7 @@ import 'package:spendwise/core/helpers/format_date.dart';
 import 'package:spendwise/core/helpers/format_money.dart';
 import 'package:spendwise/core/routing/routes.dart';
 import 'package:spendwise/core/theme/app_sizes.dart';
+import 'package:spendwise/features/budgets/presentation/widgets/budget_row.dart';
 import 'package:spendwise/features/dashboard/domain/dashboard.dart';
 import 'package:spendwise/features/dashboard/presentation/dashboard_cubit.dart';
 import 'package:spendwise/features/dashboard/presentation/widgets/category_shares.dart';
@@ -36,6 +39,10 @@ class const DashboardPage({super.key}) extends StatelessWidget {
               _Total(board),
               _MonthSwitcher(board),
               _MonthSums(board),
+              if (board.budgets.items.isNotEmpty) ...[
+                SectionTitle(context.texts.budgets),
+                _Budgets(board),
+              ],
               SectionTitle(context.texts.byDay),
               SpendingChart(board),
               SectionTitle(context.texts.byCategory),
@@ -146,6 +153,22 @@ class const _MonthSums(final DashboardData _board) extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The most important ones. All of them are on the Plan tab.
+class const _Budgets(final DashboardData _board) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Sheet(
+    children: [
+      for (final item in _board.budgets.items.take(3))
+        BudgetRow.of(
+          item,
+          texts: context.texts,
+          passedPercent: _board.budgets.passedPercent,
+          onTap: () => unawaited(context.push(Routes.budget(item.budget.id))),
+        ),
+    ],
+  );
 }
 
 class const _Recent(final DashboardData _board) extends StatelessWidget {

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:spendwise/features/budgets/domain/budget.dart';
 import 'package:spendwise/features/categories/domain/category.dart';
 import 'package:spendwise/features/transactions/domain/transaction_repository.dart';
 import 'package:spendwise/shared/models/date_range.dart';
@@ -30,6 +31,7 @@ final class const DashboardData({
   /// Spending of each day of the month.
   required final List<Money> days,
   required final List<TransactionItem> recent,
+  required final BudgetMonth budgets,
 }) extends Equatable {
   Money get savings => income - spending;
 
@@ -46,6 +48,7 @@ final class const DashboardData({
     categories,
     days,
     recent,
+    budgets,
   ];
 }
 

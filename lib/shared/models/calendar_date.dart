@@ -45,6 +45,9 @@ final class CalendarDate extends Equatable implements Comparable<CalendarDate> {
     return CalendarDate(year, month + months, min(day, lastDay));
   }
 
+  /// How many days later [other] is.
+  int daysUntil(CalendarDate other) => other._utc.difference(_utc).inDays;
+
   bool operator <(CalendarDate other) => _utc.isBefore(other._utc);
   bool operator <=(CalendarDate other) => !_utc.isAfter(other._utc);
 

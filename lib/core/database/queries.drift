@@ -98,3 +98,13 @@ recurringItems:
     LEFT JOIN accounts b ON b.id = r.to_account_id
     LEFT JOIN categories c ON c.id = r.category_id
    ORDER BY r.next_due_on IS NULL, r.next_due_on, r.created_at;
+
+goalProgress:
+  SELECT g.**, COALESCE((SELECT SUM(m.amount_minor) FROM goal_movements m
+                          WHERE m.goal_id = g.id), 0) AS saved_minor
+    FROM savings_goals g ORDER BY g.name COLLATE NOCASE, g.created_at;
+
+goalHistory(:goal AS TEXT):
+  SELECT id, contributed_on, amount_minor, is_transfer
+    FROM goal_movements WHERE goal_id = :goal
+   ORDER BY contributed_on DESC, created_at DESC, id DESC;

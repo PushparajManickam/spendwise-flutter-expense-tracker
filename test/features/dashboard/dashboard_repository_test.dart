@@ -124,6 +124,7 @@ void main() {
       data.accounts,
       data.categories,
       data.transactions,
+      data.budgets,
       () => now,
     );
     expect((await board.watch().first).month, YearMonth(2026, 7));

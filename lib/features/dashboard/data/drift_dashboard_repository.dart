@@ -1,6 +1,7 @@
 import 'package:spendwise/core/database/app_database.dart';
 import 'package:spendwise/core/utils/clock.dart';
 import 'package:spendwise/features/accounts/domain/account_repository.dart';
+import 'package:spendwise/features/budgets/domain/budget_repository.dart';
 import 'package:spendwise/features/categories/domain/category_repository.dart';
 import 'package:spendwise/features/dashboard/domain/dashboard.dart';
 import 'package:spendwise/features/transactions/domain/transaction_repository.dart';
@@ -13,6 +14,7 @@ final class const DriftDashboardRepository(
   final AccountRepository _accounts,
   final CategoryRepository _categories,
   final TransactionRepository _transactions,
+  final BudgetRepository _budgets,
   final Clock _now,
 ) implements DashboardRepository {
   @override
@@ -22,6 +24,8 @@ final class const DriftDashboardRepository(
     _db.accounts,
     _db.categories,
     _db.appSettings,
+    _db.budgets,
+    _db.budgetLimits,
   }, () => _read(month));
 
   /// Runs inside one database transaction, the other repositories too.
@@ -86,6 +90,7 @@ final class const DriftDashboardRepository(
         TransactionFilter(dates: dates),
         limit: 5,
       ),
+      budgets: await _budgets.read(month: month),
     );
   }
 }

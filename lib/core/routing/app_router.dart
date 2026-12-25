@@ -13,6 +13,12 @@ import 'package:spendwise/features/accounts/presentation/accounts_cubit.dart';
 import 'package:spendwise/features/accounts/presentation/accounts_page.dart';
 import 'package:spendwise/features/accounts/presentation/correct_balance_cubit.dart';
 import 'package:spendwise/features/accounts/presentation/correct_balance_page.dart';
+import 'package:spendwise/features/budgets/presentation/budget_form_cubit.dart';
+import 'package:spendwise/features/budgets/presentation/budget_form_page.dart';
+import 'package:spendwise/features/budgets/presentation/budget_history_cubit.dart';
+import 'package:spendwise/features/budgets/presentation/budget_history_page.dart';
+import 'package:spendwise/features/budgets/presentation/budgets_cubit.dart';
+import 'package:spendwise/features/budgets/presentation/widgets/budgets_view.dart';
 import 'package:spendwise/features/categories/domain/category.dart';
 import 'package:spendwise/features/categories/presentation/categories_cubit.dart';
 import 'package:spendwise/features/categories/presentation/categories_page.dart';
@@ -20,6 +26,14 @@ import 'package:spendwise/features/categories/presentation/category_form_cubit.d
 import 'package:spendwise/features/categories/presentation/category_form_page.dart';
 import 'package:spendwise/features/dashboard/presentation/dashboard_cubit.dart';
 import 'package:spendwise/features/dashboard/presentation/dashboard_page.dart';
+import 'package:spendwise/features/goals/presentation/contribution_form_cubit.dart';
+import 'package:spendwise/features/goals/presentation/contribution_form_page.dart';
+import 'package:spendwise/features/goals/presentation/goal_detail_cubit.dart';
+import 'package:spendwise/features/goals/presentation/goal_detail_page.dart';
+import 'package:spendwise/features/goals/presentation/goal_form_cubit.dart';
+import 'package:spendwise/features/goals/presentation/goal_form_page.dart';
+import 'package:spendwise/features/goals/presentation/goals_cubit.dart';
+import 'package:spendwise/features/goals/presentation/widgets/goals_view.dart';
 import 'package:spendwise/features/plan/presentation/plan_page.dart';
 import 'package:spendwise/features/recurring/presentation/recurring_cubit.dart';
 import 'package:spendwise/features/recurring/presentation/recurring_form_cubit.dart';
@@ -72,9 +86,11 @@ GoRouter createRouter({String start = Routes.home}) => GoRouter(
           Routes.plan,
           (context, state) => MultiBlocProvider(
             providers: [
+              BlocProvider(create: (_) => BudgetsCubit(context.read())),
               BlocProvider(
                 create: (_) => RecurringCubit(context.read(), context.read()),
               ),
+              BlocProvider(create: (_) => GoalsCubit(context.read())),
             ],
             child: Builder(
               builder: (context) => PlanPage(
@@ -83,10 +99,13 @@ GoRouter createRouter({String start = Routes.home}) => GoRouter(
                   'goals' => 2,
                   _ => 0,
                 },
-                budgets: const SizedBox(),
+                budgets: const BudgetsView(),
                 recurring: const RecurringView(),
-                goals: const SizedBox(),
-                onResume: () => context.read<RecurringCubit>().follow(),
+                goals: const GoalsView(),
+                onResume: () {
+                  context.read<BudgetsCubit>().follow();
+                  context.read<RecurringCubit>().follow();
+                },
               ),
             ),
           ),
@@ -122,6 +141,42 @@ GoRouter createRouter({String start = Routes.home}) => GoRouter(
           state.pathParameters['id']!,
         ),
         child: const CorrectBalancePage(),
+      ),
+    ),
+    _budgetForm(Routes.newBudget),
+    GoRoute(
+      path: '/plan/budgets/:id',
+      builder: (context, state) => BlocProvider(
+        create: (_) =>
+            BudgetHistoryCubit(context.read(), state.pathParameters['id']!),
+        child: const BudgetHistoryPage(),
+      ),
+    ),
+    _budgetForm('/plan/budgets/:id/edit'),
+    _goalForm(Routes.newGoal),
+    GoRoute(
+      path: '/plan/goals/:id',
+      builder: (context, state) {
+        final id = state.pathParameters['id']!;
+        return BlocProvider(
+          create: (_) => GoalDetailCubit(context.read(), id),
+          child: GoalDetailPage(id: id),
+        );
+      },
+    ),
+    _goalForm('/plan/goals/:id/edit'),
+    GoRoute(
+      path: '/plan/goals/:id/add',
+      builder: (context, state) => BlocProvider(
+        create: (_) => ContributionFormCubit(
+          context.read(),
+          context.read(),
+          context.read(),
+          context.read(),
+          context.read(),
+          state.pathParameters['id']!,
+        ),
+        child: const ContributionFormPage(),
       ),
     ),
     _recurringForm(Routes.newRecurring),
@@ -189,6 +244,33 @@ GoRoute _categoryForm(String path) => GoRoute(
           : CategoryKind.expense,
     ),
     child: const CategoryFormPage(),
+  ),
+);
+
+GoRoute _budgetForm(String path) => GoRoute(
+  path: path,
+  builder: (context, state) => BlocProvider(
+    create: (_) => BudgetFormCubit(
+      context.read(),
+      context.read(),
+      context.read(),
+      context.read(),
+      state.pathParameters['id'],
+    ),
+    child: const BudgetFormPage(),
+  ),
+);
+
+GoRoute _goalForm(String path) => GoRoute(
+  path: path,
+  builder: (context, state) => BlocProvider(
+    create: (_) => GoalFormCubit(
+      context.read(),
+      context.read(),
+      context.read(),
+      state.pathParameters['id'],
+    ),
+    child: const GoalFormPage(),
   ),
 );
 
