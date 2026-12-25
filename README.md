@@ -2,9 +2,11 @@
 
 A personal finance app for Android, built with Flutter. It keeps all data on the phone and works without internet.
 
-**Status: Milestone 4 of 7.** The core is finished: transactions with transfers, refunds and photos, accounts, categories and the dashboard. Budgets, recurring transactions, goals and reports come next. It has run on Linux, but not yet on a phone. The [progress tracker](docs/PROJECT_PROGRESS.md) says what is done, tested and still open.
+**Status: Milestone 5 of 7.** All features for daily use are there: transactions with transfers, refunds and photos, accounts, categories, budgets with warnings, recurring transactions with reminders, savings goals and reports. App lock, backup and export come next. It has run on Linux, but not yet on a phone. The [progress tracker](docs/PROJECT_PROGRESS.md) says what is done, tested and still open.
 
 ![Home, the list of transactions, the history of an account, the form for an entry, and the accounts](docs/images/core.png)
+
+![Budgets with a line for the passed part of the month, savings goals, and a monthly report](docs/images/plan.png)
 
 *Sample data.*
 
@@ -39,8 +41,14 @@ flutter test
 With a phone or an emulator connected:
 
 ```bash
-flutter test integration_test
+flutter test integration_test/entries_test.dart
 ```
+
+```bash
+flutter test integration_test/plan_test.dart
+```
+
+These two need an app without data. Clear its data before each of them.
 
 ## Documents
 

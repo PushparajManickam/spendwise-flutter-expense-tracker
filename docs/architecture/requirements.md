@@ -154,9 +154,9 @@ Edge cases:
 
 | ID | Feature | Rules | When |
 |---|---|---|---|
-| G1 | Day, week, month, year | With the total, the change from the period before, and "so far" for the current period | M5 |
+| G1 | Day, week, month, year | With the total, the change from the period before, and "so far" for the current period. A running period is compared with the whole one before it, and the text says so | M5 |
 | G2 | Income against expenses | Two bars for each part of the period | M5 |
-| G3 | By category | Amount and share, largest first. A category below zero because of refunds is listed but left out of the pie | M5 |
+| G3 | By category | Amount and share, largest first. A category below zero because of refunds is listed but has no share and no bar | M5 |
 | G4 | By account | Income and spending of each account | M5 |
 | G5 | Savings trend | Savings of each of the last 12 months | M5 |
 | G6 | Custom range | Any first and last day | M5 |

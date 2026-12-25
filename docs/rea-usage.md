@@ -79,6 +79,8 @@ Three safe targets were used: the ApiDemos 6.0.18 test app from Appium (Apache-2
 
 The first check is done. On 25 December 2026, REA 7.2.0 found Dart 3.14.2 (stable) in the release file of Milestone 3, for all three kinds of processors. That is the version that belongs to Flutter 3.50.2. SHA-256 of the file: `2c69089eecbce83522028231b6d868a21c7c7819720205bf4ba30a6f76515c36`. The file is not published, and a new build can have another number.
 
+The second check is done too, on the same day and with the same version. `inspect-sqlite-database` read a file with sample data that the app had migrated from version 1 to 2. It found all 19 tables, indexes and views of the [database design](architecture/database-design.md), and every column is in the document. SHA-256: `4961d4905b0f7338dcf8667290a2f427b11d8c5d0bba7731fc6ad3257d60f6c9`. The release file of Milestone 5 contains Dart 3.14.2 as well.
+
 These checks add to the automated tests. They do not replace them.
 
 ## Setting it up on the Windows PC

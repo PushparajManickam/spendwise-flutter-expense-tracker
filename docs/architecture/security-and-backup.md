@@ -8,7 +8,7 @@ How SpendWise keeps private data private, and how the data survives a lost phone
 |---|---|---|
 | Someone borrows the unlocked phone | App lock | It is optional. Without a PIN, whoever holds the phone can read everything |
 | Someone looks at the recent-apps view | Content is hidden while the app lock is on | |
-| Someone reads the locked screen | Notifications show no amounts there | |
+| Someone reads the locked screen | Notifications show names, such as "Rent", but no amounts | |
 | Another app wants the data | Android keeps the files of each app apart | A rooted phone removes this wall |
 | The phone is lost | The phone's own screen lock and encryption, then the app lock | A phone without a screen lock is weakly protected |
 | Android copies app data to the cloud | Switched off for SpendWise | The user has to save backups. The app shows when the last one was made |

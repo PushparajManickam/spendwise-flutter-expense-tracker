@@ -8,7 +8,7 @@ Last updated: 25 December 2026
 | 2. Architecture | Finished |
 | 3. Project foundation | **Finished.** Not yet run on a phone |
 | 4. Core features | **Finished.** Not yet run on a phone |
-| 5. Advanced features | Not started |
+| 5. Advanced features | **Finished.** Not yet run on a phone |
 | 6. Production readiness | Not started |
 | 7. GitHub | The repository exists. The final checks are still to do |
 
@@ -23,11 +23,12 @@ SpendWise is inspired by an existing money app, called "the reference app" here.
 | 3 | Is the name "SpendWise" free? Which application ID? The ID cannot change after publishing. For now it is `io.github.pushparajmanickam.spendwise` | The first release | Project owner |
 | 4 | REA is not tested on Windows | Milestone 6 | Both |
 | 5 | The signature on REA's npm build record is not verified, because a server is blocked in the cloud environment used so far | Before connecting REA to an AI agent | Project owner |
-| 7 | Nothing has run on a phone. The app ran on Linux, and the Android file was built and inspected | **Best before Milestone 5.** The camera, the gallery and TalkBack can only be tried there. Speed limits in Milestone 6 | Project owner |
+| 7 | Nothing has run on a phone. The app ran on Linux, and the Android file was built and inspected | **Best before Milestone 6.** The camera, the gallery, TalkBack and real notifications can only be tried there. Speed limits in Milestone 6 | Project owner |
 | 8 | The release file is signed with the debug key. A store needs a real key, which never goes into the repository | Milestone 6 | Both |
 | 9 | No iOS build yet. It needs a Mac | An iOS release | Project owner |
 | 10 | Android may close the app while the camera is open, if memory is short. Then the photo and the unsaved form are lost | Milestone 6 | Both |
 | 11 | The search ignores upper and lower case for A to Z only, not for letters such as É or Я. SQLite does not know more without an extension | A second language | Both |
+| 12 | Notifications are tested with a replaced plugin only. The Android file contains everything they need, but no phone has shown one yet | Together with issue 7 | Project owner |
 
 These commands only read the setup:
 
@@ -68,8 +69,45 @@ flutter doctor -v
 | 19 | Shared base classes for forms and for pages with live data | [Architecture](architecture/architecture.md#blocs-and-cubits) |
 | 20 | The category shares are bars, not a pie | Lengths are easier to compare than angles, and names fit beside them |
 | 21 | The first entry of all takes the oldest account, usually "Cash". Later ones take the account used last | An amount and a category are then enough (A7) |
+| 22 | Removing a budget ends it from this month on, and adding it again goes on with the same history | Reports of earlier months must not change |
+| 23 | A running period is compared with the whole one before it, and the text says so | [Architecture](architecture/architecture.md#decisions) |
+| 24 | Two colours only for charts | The green and the blue of the texts are too dark or too pale for bars. The new pair passes a check for colour blindness |
+| 25 | The database takes care that a warning is given once | The memory of the app is empty after a restart |
 
 More decisions with their price are in the [architecture](architecture/architecture.md#decisions).
+
+## Milestone 5: advanced features
+
+### What the plan asked for
+
+| Task | Status | Where |
+|---|---|---|
+| Database version 2 and the first migration | Done, also with a real file | `lib/core/database/` |
+| Budgets (E1 to E7) | Done | `lib/features/budgets/` |
+| Recurring transactions (F1 to F3) and the reminder time (S4) | Done. Notifications are tested with a replaced plugin only | `lib/features/recurring/`, `lib/core/services/`, `lib/app_jobs.dart` |
+| Savings goals (H1 to H6) | Done | `lib/features/goals/` |
+| Reports (G1 to G7, D5) | Done | `lib/features/reports/` |
+| The tabs Plan and Reports | Done | `lib/features/plan/`, `lib/core/routing/` |
+
+### Checks run
+
+| Check | Result |
+|---|---|
+| `flutter analyze` | No findings |
+| `flutter test` | 510 tests passed |
+| Periods of reports | 500 random periods: every day is in exactly one part, and the parts add up to the whole |
+| Dashboard against report | The same month with random entries gives the same figures |
+| Every page in 8 combinations of screen size, text size up to 200% and theme | Nothing cut off, all touch areas large enough and named |
+| Integration tests on Linux, without a network, with the real file | Passed: the main path, the theme, and a due payment that counts in the budget and the report, once, also after a restart |
+| Migration of a real version 1 file with 141 entries | All rows the same, the file is sound, a copy of the old one is kept |
+| REA on the migrated file | The tables, indexes and views of the design |
+| Release file for Android | No internet permission. New: notifications, vibration, start after a reboot. Ready for 16 KB memory pages, 66 MB |
+| On a phone | **Not run** (issues 7 and 12) |
+
+Mistakes that the tests found, which are fixed and have a test now:
+
+- An open page could miss changes. Drift shares a live query between everybody with the same SQL text, and two pages with different tables had the same text.
+- Going back to an earlier rhythm of a recurring transaction stopped with an error, because one due date would have been created twice.
 
 ## Milestone 4: core features
 
@@ -195,11 +233,10 @@ Files created: the 11 private research documents, `docs/rea-usage.md` and this f
 | Diagrams | 7 drawn in a browser, none broken |
 | Private data and secrets | None found |
 
-## Next: Milestone 5, advanced features
+## Next: Milestone 6, production readiness
 
-- Database version 2 with the first migration, for budgets, recurring transactions and goals.
-- Budgets: a limit for each month and category, what is left, warnings, history.
-- Recurring transactions: daily to yearly, no entry twice, reminders.
-- Savings goals: target, contributions, progress.
-- Reports: day to year and own periods, categories, accounts, trends.
-- The two missing tabs, Plan and Reports.
+- App lock with PIN and fingerprint or face, and hidden content in the list of recent apps.
+- Backup to a file, with or without a password, and restore. Export and import of tables.
+- Erase all data.
+- Speed with 10,000 entries, accessibility with a screen reader, all remaining tests.
+- A signing key for the release, which stays outside the repository.

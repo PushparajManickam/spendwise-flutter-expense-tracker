@@ -48,6 +48,7 @@ lib/
   bootstrap.dart       Opens the database, connects the parts, handles unexpected errors
   injection.dart       Says which class stands behind which interface
   app.dart             Theme, language, router
+  app_jobs.dart        What the app does without a page: due entries, reminders, budget warnings
   core/                Used by several features
     constants/         Limits, such as the largest amount
     database/        * Tables, queries, migrations, translation of database errors
@@ -89,7 +90,7 @@ A folder is created when it gets its first file. Empty folders would only sugges
 
 1. `domain/` and `shared/models/` import neither Flutter nor Drift.
 2. Only `core/database/` and `data/` import Drift.
-3. A feature may use the `domain/` and the `presentation/widgets/` of another feature, for example the category picker. It never uses its `data/`, pages or BLoCs.
+3. A feature may use the `domain/` and the `presentation/widgets/` of another feature, for example the category picker. It never uses its `data/`, pages or BLoCs. One thing is excepted: a `data/` file may use the row mapper of another feature, because recurring transactions create real entries.
 4. `core/` knows no feature. One file is excepted: the route table has to name the pages.
 5. Each plugin is imported in exactly one file.
 
@@ -124,6 +125,18 @@ The most important files and their single job. The colours and widgets are in th
 | `features/transactions/presentation/transaction_form_cubit.dart` | The form: first values, photos, "Save and add another", delete |
 | `features/accounts/data/drift_account_repository.dart` | Balances, and the history read together with them |
 | `features/dashboard/data/drift_dashboard_repository.dart` | All figures of the dashboard, read at one moment |
+| `app_jobs.dart` | Creates due entries at the start and on return, plans the reminders, warns about budgets |
+| `core/services/notifications.dart`, `phone_notifications.dart` | The interface for notifications, and the class that uses the plugin |
+| `features/recurring/domain/recurring.dart` | Due dates: `occurrences` |
+| `features/recurring/domain/create_due_transactions.dart` | Creates what is due, and asks first if there is very much |
+| `features/recurring/domain/due_reminders.dart` | Which reminders to plan: the nearest 50 |
+| `features/budgets/domain/budget.dart` | Which limit applies in a month, and how a budget stands |
+| `features/budgets/domain/set_budget_limit.dart`, `remove_budget.dart` | Changing and ending a budget without touching the past |
+| `features/budgets/domain/budget_alerts.dart` | Which warning is due |
+| `features/goals/domain/add_contribution.dart` | A transfer or a plain record |
+| `features/reports/domain/report_calendar.dart` | Which days belong to a period, the period before it, and its parts |
+| `features/reports/domain/report.dart` | Everything in a report, and `groupDays` |
+| `shared/widgets/amount_chart.dart` | Every chart in the app, with its list. The only file that knows `fl_chart` |
 
 ## Data flow 1: saving an expense
 
@@ -221,6 +234,7 @@ sequenceDiagram
 ```
 
 - **All figures come from one moment.** With a separate query for each figure, the balance could already include an entry that the monthly spending still misses. `watchTogether` in `app_database.dart` reads them together.
+- **Each page listens to its own tables.** Drift gives one shared stream to everybody with the same SQL text, whatever tables they name. So `watchTogether` writes the names of the tables into the text. Without that, a page could follow the tables of another page and miss its own changes.
 - **Cubits compare states.** If a change does not concern the month shown, the new state equals the old one and nothing is drawn again.
 - **Long lists grow.** A list watches its newest 50 entries. Scrolling to the end asks for 50 more. The list is therefore always right, also after an edit in the middle. The price is that all loaded rows are read again after a change ([times](database-design.md#speed)).
 
@@ -231,6 +245,28 @@ From the table to the screen, an entry changes its form three times:
 | `TransactionRow` | Data layer | `amountMinor: 25000`, `occurredOn: '2026-12-24'` |
 | `Transaction` | Domain | `Money(25000)`, `CalendarDate(2026, 12, 24)` |
 | Text | Widget | "₹250.00", "24 Dec 2026" |
+
+## Data flow 3: a budget warning
+
+```mermaid
+sequenceDiagram
+  participant db as Database
+  participant check as CheckBudgetAlerts
+  participant repo as BudgetRepository
+  participant jobs as AppJobs
+  db->>repo: "the table transactions changed"
+  repo-->>check: budgets of the current month
+  check->>repo: recordAlert(budget, month, 80 or 100)
+  alt not given yet in this month
+    repo-->>check: Ok(true)
+    check-->>jobs: the warning
+    jobs->>jobs: message in the app, and a notification
+  else already given
+    repo-->>check: Ok(false)
+  end
+```
+
+The table of warnings decides, not the memory of the app. So a restart, or an expense that is deleted and added again, cannot repeat a warning. One purchase that passes both limits gives only the warning for 100%.
 
 ## BLoCs and Cubits
 
@@ -245,9 +281,8 @@ From the table to the screen, an entry changes its form three times:
 | `AccountsCubit`, `AccountHistoryCubit`, `AccountFormCubit`, `CorrectBalanceCubit` | Accounts | M4 |
 | `CategoriesCubit`, `CategoryFormCubit` | Categories | M4 |
 | `BudgetsCubit`, `BudgetHistoryCubit`, `BudgetFormCubit` | Budgets | M5 |
-| `BudgetAlertsCubit` | Whole app: watches the current month and warns | M5 |
 | `RecurringCubit`, `RecurringFormCubit` | Recurring transactions | M5 |
-| `GoalsCubit`, `GoalDetailCubit`, `GoalFormCubit` | Goals | M5 |
+| `GoalsCubit`, `GoalDetailCubit`, `GoalFormCubit`, `ContributionFormCubit` | Goals | M5 |
 | `ReportsCubit` | Reports | M5 |
 | `AppLockCubit` | Whole app: locked or not | M6 |
 | `BackupCubit`, `ImportCubit` | Backup, restore, export and import | M6 |
@@ -260,7 +295,7 @@ The Cubits of pages that show data extend `WatchCubit`, and those of forms exten
 
 One screen has one Cubit. No Cubit knows another one. If two screens need the same data, both watch the same repository.
 
-Reminders have no screen, so they have no Cubit. `app.dart` watches the recurring transactions and the reminder time, and calls `PlanReminders` after each change. Saving, deleting and restoring a backup therefore cannot forget them.
+Reminders and budget warnings have no screen, so they have no Cubit. `app_jobs.dart` watches the recurring transactions and the reminder time, and plans all reminders again after each change. Saving, deleting and restoring a backup therefore cannot forget them.
 
 ## Errors
 
@@ -337,7 +372,10 @@ There is **no work in the background.** Android and the phone makers limit it, a
 | `/transactions?category=…&from=…&until=…` | The list with filters. The dashboard uses it when a category is tapped |
 | `/transactions/new`, `/transactions/:id` | The form, over the tabs |
 | `/accounts/:id`, `/accounts/:id/balance` | History of one account, and the form to correct its balance |
-| `/plan/budgets/:id`, `/plan/goals/:id`, `/plan/recurring/:id` | Details |
+| `/plan?show=recurring`, `/plan?show=goals` | The Plan tab with another part open |
+| `/plan/budgets/:id` | The last 12 months of a budget |
+| `/plan/goals/:id`, `/plan/goals/:id/add` | One goal, and the form for a contribution |
+| `/plan/recurring/:id` | The form of a recurring transaction. There is no page in between |
 | `…/new`, `…/:id/edit` | The forms for accounts, categories, budgets, goals and recurring transactions |
 | `/settings`, `/settings/categories`, `/settings/security`, `/settings/backup` | Settings, opened with the gear button |
 
@@ -355,6 +393,7 @@ The add button is on every tab. "Manage categories" is also inside the category 
 | `get_it` only in `injection.dart` and `bootstrap.dart` | `get_it` everywhere | Every class shows in its constructor what it needs | A few more parameters |
 | Undo saves the entry again | A "deleted" mark on each row | No query can forget to leave deleted rows out | Undo ends when the message disappears |
 | One base class for all forms, and one for all pages with live data | The same code in each Cubit | A second tap, a failed read and lost text are handled in one place | Two classes with a type parameter to understand first |
+| Reports compare a running month with the whole month before, and say so | Comparing the same number of days | Rent and salary come on fixed days, so half a month is not half of the money | The percentage means little on the 2nd of a month. The words "so far" and "the whole of" are always there |
 | Use cases only for rules | One for every action | Less code that only passes a call on | Two kinds of calls in a BLoC, and one rule to explain it |
 
 ## What was tried out

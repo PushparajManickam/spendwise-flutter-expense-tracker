@@ -54,7 +54,7 @@ Four small types replace bare numbers and dates. The compiler then refuses to ad
 |---|---|---|
 | `Account` | id, name, type, opening balance, archived at, created at | `type.isDebt` is true for credit card and loan. The table also stores the currency `INR`, which nothing reads yet |
 | `Category` | id, kind, name, icon, colour, archived at, created at | The kind never changes. `isBuiltIn` protects the two balance corrections |
-| `Transaction` | id, details, amount, date, account, note, photos, created at | `details` holds what differs from type to type. From M5 it also remembers the recurring transaction and the due date it came from |
+| `Transaction` | id, details, amount, date, account, note, photos, created at | `details` holds what differs from type to type. `source` remembers the recurring transaction and the due date it came from, and a transfer can carry the goal it is for |
 | `Budget` | id, category or none, limits | `limitIn(month)` finds the limit that applies |
 | `BudgetLimit` | month, only this month or not, limit or none | |
 | `RecurringTransaction` | id, details, amount, account, note, frequency, start, end, next due date, reminder, created at | Uses the same `details` as a transaction |
@@ -106,7 +106,11 @@ Each rule exists once, as a small function that needs no database and no screen.
 | `BudgetStatus(spent, limit)` | Remaining, percent, and the level: fine, near, reached or over | Budgets, dashboard, warnings |
 | `occurrences(start, frequency)` | All due dates, counted from the first one | Recurring transactions, reminders, "Coming up" |
 | `YearMonth.containing(date, startDay)` | The month a day belongs to | Everything with a month |
-| `groupDays(days, by)` | Daily totals put into days, weeks, months or years | Reports |
+| `ReportCalendar.around(date, period)` | The days of a week, month or year, with the first day from the settings | Reports |
+| `ReportCalendar.split(dates, part)` | The parts for the bars. Every day is in exactly one of them | Reports |
+| `groupDays(days, periods)` | Daily totals put together into these parts | Reports |
+| `dueReminders(plans, now, time)` | The nearest 50 reminders | `app_jobs.dart` |
+| `checkEntry(draft)` | What is wrong with an amount, account or category | Entries and recurring transactions |
 
 ```dart
 enum BudgetLevel { fine, near, reached, over }
@@ -193,42 +197,91 @@ Milestone 5:
 
 ```dart
 abstract interface class BudgetRepository {
-  /// All budgets with what was spent in the month. No month means today's.
-  Stream<BudgetMonth> watchMonth({YearMonth? month});
-  Stream<List<BudgetHistoryItem>> watchHistory(String budgetId);
+  /// The budgets of the current month, and again after every change.
+  Stream<BudgetMonth> watchCurrent();
+
+  /// Any month, once. No month means today's.
+  Future<BudgetMonth> read({YearMonth? month});
+
+  /// Null when the budget does not exist (any more).
+  Stream<BudgetHistory?> watchHistory(String id);
+
+  Future<Budget?> find(String id);
+
+  /// The budget of a category, or the one for everything. It can have ended.
   Future<Budget?> findFor(String? categoryId);
+
+  /// The month of today. It depends on the settings.
+  Future<YearMonth> currentMonth();
+
+  /// Adds it with its limits, or replaces the one with the same id.
   Future<Result<void>> save(Budget budget);
 
-  /// Ok(false) means that this warning was already sent in this month.
-  Future<Result<bool>> recordAlert(String budgetId, YearMonth month, int threshold);
+  Future<Result<void>> delete(String id);
+
+  /// Ok(false) means that this warning was already given in this month.
+  Future<Result<bool>> recordAlert(
+    String budgetId,
+    YearMonth month,
+    int threshold,
+  );
 }
 
 abstract interface class RecurringRepository {
-  Stream<List<RecurringTransaction>> watchAll();
-  Future<Result<void>> save(RecurringTransaction recurring);
+  /// All of them, the next one due first and ended ones last, and again after
+  /// every change.
+  Stream<List<RecurringItem>> watchAll();
+
+  /// Null when it does not exist (any more).
+  Future<RecurringTransaction?> find(String id);
+
+  /// Adds it, or replaces the one with the same id, and creates its entries
+  /// that are due until [today]. All of it, or nothing.
+  Future<Result<void>> save(RecurringTransaction recurring, CalendarDate today);
+
+  /// The entries it has created stay.
   Future<Result<void>> delete(String id);
 
-  /// Creates every entry due until [today], and moves the next due dates.
-  /// All of it, or nothing. Returns how many were created.
-  Future<Result<int>> createDue(CalendarDate today);
+  /// How many entries are due until [today] and do not exist yet.
+  Future<int> countDue(CalendarDate today);
+
+  /// Creates them, and moves the next due dates. All of it, or nothing.
+  Future<Result<void>> createDue(CalendarDate today);
 }
 
 abstract interface class GoalRepository {
+  /// All goals sorted by name, archived ones too, and again after every
+  /// change.
   Stream<List<GoalProgress>> watchAll();
-  Stream<List<GoalMovement>> watchMovements(String goalId);
+
+  /// One goal with all its contributions. Null when it does not exist (any
+  /// more).
+  Stream<GoalDetail?> watchDetail(String id);
+
+  /// The same, once.
+  Future<GoalDetail?> detail(String id);
+
+  /// Adds it, or replaces the one with the same id.
   Future<Result<void>> save(SavingsGoal goal);
+
+  /// Its transfers stay as normal transfers. Its other contributions go.
   Future<Result<void>> delete(String id);
+
   Future<Result<void>> saveContribution(GoalContribution contribution);
+
+  /// Gives back what was deleted. Saving that again is the undo.
   Future<Result<GoalContribution>> deleteContribution(String id);
 }
 
 abstract interface class ReportRepository {
-  /// Totals by day, category and account, for the period and the one before.
-  Stream<ReportData> watch(ReportRequest request);
+  /// Again after every change.
+  Stream<Report> watch(ReportRequest request);
 }
 ```
 
-The repositories for accounts and categories also get `usedBy(id)` in M5. It returns the names of the budgets, goals and recurring transactions that still need the record.
+The repositories for accounts and categories also have `usedBy(id)`. It returns the kinds and names of the budgets, goals and recurring transactions that still need the record.
+
+Two use cases of the first plan are not there. `PlanReminders` became the function `dueReminders`, because the only other step is one call of the service. `WatchReport` became `ReportCalendar`, because everything else is a single read.
 
 The interfaces for the PIN, for backup files and for notifications are in [security and backup](security-and-backup.md) and in the [architecture](architecture.md#services). They hide a plugin, not the database.
 
@@ -244,16 +297,14 @@ A use case is one action of the user that has a rule or more than one step.
 | `SaveAccount` | Checks the name, and turns "I owe ₹500" into a negative opening balance | M4 |
 | `CorrectBalance` | Works out the difference and adds one entry for it | M4 |
 | `SaveCategory` | Checks the name, protects the built-in ones | M4 |
-| `ArchiveAccount`, `ArchiveCategory` | Refuse while something in M5 still needs the record. Before M5 nothing can, so archiving is a plain `save` | M5 |
+| `ArchiveAccount`, `ArchiveCategory` | Refuse while a budget, goal or recurring transaction still needs the record | M5 |
 | `SetBudgetLimit` | "Only this month" or "from this month on", never an earlier month | M5 |
 | `RemoveBudget` | Ends the budget from this month on and keeps the past | M5 |
 | `CheckBudgetAlerts` | Decides which warning is due and makes sure it is sent once | M5 |
 | `SaveRecurring` | Checks the plan, then creates what is due | M5 |
 | `CreateDueTransactions` | Counts first and asks if there are more than 100, then creates | M5 |
-| `PlanReminders` | Cancels all reminders and plans the nearest 50 again. Runs after every change of a recurring transaction or of the reminder time | M5 |
 | `SaveGoal` | Checks name, target and date | M5 |
 | `AddContribution` | A transfer or a plain record, depending on the goal | M5 |
-| `WatchReport` | Picks the period before, groups the days and compares | M5 |
 | `SetPin`, `Unlock` | See [app lock](security-and-backup.md#app-lock) | M6 |
 | `CreateBackup`, `RestoreBackup` | See [backup](security-and-backup.md#backup) | M6 |
 | `ExportCsv`, `ImportCsv` | See [export and import](security-and-backup.md#export-and-import) | M6 |

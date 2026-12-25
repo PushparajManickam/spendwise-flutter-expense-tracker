@@ -45,7 +45,7 @@ erDiagram
 | SavingsGoal | `savings_goals` | 2 |
 | GoalContribution | `goal_contributions`, and transfers marked with `goal_id` | 2 |
 
-Version 1 is built in M3 and M4. Version 2 comes with M5 and is a real migration.
+Version 1 came with M3 and M4. Version 2 came with M5 and is a real migration.
 
 ## Tables
 
@@ -391,7 +391,7 @@ Rules:
 5. A database from a newer app version is refused. There is no way back to an older version.
 6. Each step has two tests: the result has exactly the structure of a new database, and real rows from the old version are still correct.
 
-The step from version 1 to 2 only adds tables and columns, so no existing row is rewritten. In M5, REA compares the database of a real build with this document ([plan](../rea-usage.md#where-spendwise-will-use-it)).
+The step from version 1 to 2 only adds tables and columns, so no existing row is rewritten. In M5, REA read a file that the app had migrated from version 1. Its tables, indexes and views are the ones in this document ([result](../rea-usage.md#where-spendwise-will-use-it)).
 
 ## What was tested
 

@@ -6,6 +6,10 @@ SpendWise looks like an account book: pale green paper, blue ink, and marigold f
 
 *Milestone 4, running on Linux with sample data.*
 
+![Budgets, goals and reports](../images/plan.png)
+
+*Milestone 5.*
+
 ## Rules
 
 | Rule | Reason |
@@ -32,11 +36,14 @@ SpendWise looks like an account book: pale green paper, blue ink, and marigold f
 | `shared/widgets/page_body.dart` | Width and distances of a page, titles of sections, and the white sheet |
 | `shared/widgets/choice_sheet.dart`, `filter_button.dart` | Choosing one thing from a list, and a filter that can be removed |
 | `shared/forms/fields.dart` | The fields of all forms |
+| `shared/widgets/share_bar.dart` | A part of a whole, with an optional line. In a budget the line shows how much of the month has passed |
+| `shared/widgets/period_switcher.dart`, `choose_dates.dart` | A period between two arrows, and the calendar for own dates |
+| `shared/widgets/show_undo.dart` | The message with "Undo" after deleting |
 | `shared/widgets/ask_before.dart` | The question before something that cannot be undone. Only a tap on the action means yes |
 
-## The chart
+## Charts
 
-The spending of a month is one bar for each day, in one colour. The largest day stands above it as text, because the bars have no scale at the side. A tap on a bar shows its amount, and "Show as list" has the same figures as text, which a screen reader can read too.
+All charts are the same widget, `shared/widgets/amount_chart.dart`: bars over time, in one colour, or in two with a legend. The largest amount stands above them as text, because the bars have no scale at the side. The two colours for income and spending can be told apart with the common kinds of colour blindness, and income always stands first. An open list stays open while the page is scrolled. A tap on a bar shows its amount, and "Show as list" has the same figures as text, which a screen reader can read too.
 
 There are no wrappers around Material's buttons and lists. The theme styles them, so a new page looks right without extra work.
 

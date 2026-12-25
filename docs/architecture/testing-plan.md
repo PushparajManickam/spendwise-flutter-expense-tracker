@@ -37,7 +37,7 @@ Each rule in the [requirements](requirements.md) gets at least one test. Its nam
 Three kinds of tests protect the calculations:
 
 1. **Known answers.** Small examples that a person can check, for example: an opening balance of ₹1,000, an expense of ₹250 and a refund of ₹50 leave ₹800.
-2. **A second calculation.** Random entries are added, changed and deleted, thousands of times. A very simple loop in the test calculates the balances again, without the app's code. Both must agree. The random numbers start from a fixed value, so a failure can be repeated.
+2. **A second calculation.** The dashboard and the report of a month are two separate calculations too, and a test compares them with random entries.  Random entries are added, changed and deleted, thousands of times. A very simple loop in the test calculates the balances again, without the app's code. Both must agree. The random numbers start from a fixed value, so a failure can be repeated.
 3. **Rules that always hold.** Total balance = all opening balances + income − spending. A transfer never changes the total.
 
 ## Time
@@ -46,7 +46,7 @@ No rule reads the clock by itself. It receives the current time, and a test can 
 
 ## Migrations
 
-Drift stores the structure of every version in the repository. The tests start with an old version, fill it with rows, migrate it, and compare the result with a new database. Then they check balances, photos and settings. This runs for every pair of old and new version.
+Drift stores the structure of every version in the repository. The tests start with an old version, fill it with rows, migrate it, and compare the result with a new database. Then they check balances, photos and settings. This runs for every pair of old and new version. In M5, the app itself also opened a version 1 file with 141 entries: all rows were the same afterwards, and the copy of the old file was there.
 
 ## Accessibility and texts
 
@@ -94,4 +94,4 @@ For the architecture, two throwaway projects were built and tested. They are not
 | Database: tables, queries, budgets, recurring entries, migration, backup and restore | 91 tests passed ([details](database-design.md#what-was-tested)) |
 | One complete path with the planned packages: form, Cubit, use case, repository, SQLite, list | 16 tests passed ([details](architecture.md#what-was-tried-out)) |
 
-These tests become the first ones of the app in M3 to M5. Those for M3 and M4 are there: table rules, first start, money, entries and balances.
+These tests became the first ones of the app in M3 to M5. The ones for backup and restore follow in M6.

@@ -22,7 +22,7 @@ Every package passed the same four questions:
 | `equatable` | Comparing entities and states | Without it, each class needs its own `==` and `hashCode`, and a forgotten field is a hidden bug | M3 |
 | `intl`, `flutter_localizations` | Texts, dates, digit groups such as 1,25,000 | The standard way in Flutter | M3 |
 | `bloc_concurrency` | Cancels the previous search while typing | One word instead of a timer and its mistakes. From the makers of `flutter_bloc` | M4 |
-| `fl_chart` | Bar and line charts | Asked for in the brief. No native code. The shares of the categories are plain bars in a list, which are easier to compare than slices of a pie | M4 |
+| `fl_chart` | Bar charts | Asked for in the brief. No native code. The shares of the categories are plain bars in a list, which are easier to compare than slices of a pie | M4 |
 | `image_picker` | Camera and gallery | Asked for in the brief. Uses the phone's own picker, so the app needs no access to all photos | M4 |
 | `flutter_local_notifications` | Reminders and budget warnings | Asked for in the brief. Works without a server | M5 |
 | `timezone` | Only for the type of a planned time | `flutter_local_notifications` asks for it. The large list of time zones is not loaded | M5 |
@@ -111,5 +111,6 @@ Results of the check:
 
 - `pubspec.yaml` allows compatible newer versions, for example `^2.36.0`. `pubspec.lock` holds the exact ones and is committed, so every computer builds the same app.
 - An update is a commit of its own, after all tests have passed.
-- Before M5 and M6 add their packages, the table above is checked again.
+- `flutter_local_notifications` 23.2.0, `timezone` 0.11.2 and `sqlite3` came in M5. The Android release was built with them and `compileSdk` 37. It asks for notifications, vibration and the start after a reboot, and still not for the internet.
+- Before M6 adds its packages, the table above is checked again.
 - The first build on a computer needs the internet, because `sqlite3` downloads SQLite. The app itself does not.
