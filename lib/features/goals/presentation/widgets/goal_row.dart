@@ -35,6 +35,7 @@ class const GoalRow(
         if (goal.targetDate case final date? when !isCompleted)
           texts.untilDate(formatDate(date)),
       ].join(', '),
+      subtitleLines: null,
       trailing: AmountText(_progress.saved),
       below: ShareBar(
         percent,

@@ -10,6 +10,7 @@ import 'package:spendwise/features/dashboard/data/drift_dashboard_repository.dar
 import 'package:spendwise/features/goals/data/drift_goal_repository.dart';
 import 'package:spendwise/features/recurring/data/drift_recurring_repository.dart';
 import 'package:spendwise/features/recurring/domain/recurring.dart';
+import 'package:spendwise/features/reports/data/drift_report_repository.dart';
 import 'package:spendwise/features/transactions/data/drift_transaction_repository.dart';
 import 'package:spendwise/features/transactions/domain/transaction.dart';
 import 'package:spendwise/shared/models/calendar_date.dart';
@@ -31,6 +32,7 @@ class TestData {
   late final recurring = DriftRecurringRepository(db, testNow, newId);
   late final budgets = DriftBudgetRepository(db, categories, testNow);
   late final goals = DriftGoalRepository(db, testNow);
+  late final reports = DriftReportRepository(db, categories, testNow);
   late final dashboard = DriftDashboardRepository(
     db,
     accounts,

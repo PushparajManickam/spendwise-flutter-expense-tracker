@@ -117,7 +117,7 @@ void main() {
     ];
     expect(bars, hasLength(31));
     expect((bars[2], bars[27], bars[0]), (350, 777, 0));
-    expect(find.text('Highest: 28 Jul'), findsOneWidget);
+    expect(find.text('Highest: Tue, 28 Jul 2026'), findsOneWidget);
     await app.tapText('Show as list');
     expect(find.text('Fri, 3 Jul 2026'), findsOneWidget);
     expect(find.text('₹3.50'), findsOneWidget);

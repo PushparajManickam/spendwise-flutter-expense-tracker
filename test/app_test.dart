@@ -434,7 +434,7 @@ void main() {
     );
     final formatted = RegExp(
       r'^[−₹\d,.\s]*$|^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$|^\d+ [A-Z][a-z]{2}|'
-      r'^[A-Z][a-z]+ \d{4}$|^Monday$|^\d+:\d+ [AP]M$|^Tab \d of \d$',
+      r'^[A-Z][a-z]+ \d{4}$|^Monday$|^\d+:\d+ [AP]M$|^Tab \d of \d$|^[A-Z][a-z]{2}$',
     );
     // The same pages again, in the test language.
     final router = createRouter();
@@ -505,6 +505,7 @@ final List<String> _pages = [
   Routes.contribute('trip'),
   Routes.goal('house'),
   Routes.contribute('house'),
+  Routes.reports,
   Routes.recurringPlans,
   Routes.newRecurring,
   Routes.recurring('rent'),

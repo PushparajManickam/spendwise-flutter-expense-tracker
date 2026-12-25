@@ -6,8 +6,6 @@ import 'package:spendwise/shared/models/date_range.dart';
 import 'package:spendwise/shared/models/money.dart';
 import 'package:spendwise/shared/models/year_month.dart';
 
-typedef CategoryTotal = ({Category category, Money amount});
-
 /// Everything on the dashboard, read at one moment. So all figures agree.
 final class const DashboardData({
   required final YearMonth month,

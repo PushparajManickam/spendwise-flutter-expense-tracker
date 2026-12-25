@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/core/constants/limits.dart';
 import 'package:spendwise/core/extensions/build_context.dart';
 import 'package:spendwise/core/helpers/format_date.dart';
 import 'package:spendwise/core/routing/routes.dart';
@@ -17,6 +16,7 @@ import 'package:spendwise/shared/loading/watch_cubit.dart';
 import 'package:spendwise/shared/loading/watch_view.dart';
 import 'package:spendwise/shared/models/calendar_date.dart';
 import 'package:spendwise/shared/models/date_range.dart';
+import 'package:spendwise/shared/widgets/choose_dates.dart';
 import 'package:spendwise/shared/widgets/filter_button.dart';
 import 'package:spendwise/shared/widgets/loading_view.dart';
 import 'package:spendwise/shared/widgets/message_view.dart';
@@ -96,30 +96,16 @@ class _TransactionsPageState extends State<TransactionsPage> {
   }
 
   Future<void> _chooseDates() async {
-    final dates = widget.filter.dates;
-    final first = CalendarDate.parse(Limits.firstDate).asDateTime;
-    final last = widget.today().asDateTime;
-    final initial = dates == null
-        ? null
-        : (from: dates.from.asDateTime, to: dates.until.addDays(-1).asDateTime);
-    final chosen = await showDateRangePicker(
-      context: context,
-      currentDate: last,
-      firstDate: first,
-      lastDate: initial != null && initial.to.isAfter(last) ? initial.to : last,
-      initialDateRange: initial == null
-          ? null
-          : DateTimeRange(start: initial.from, end: initial.to),
-      initialEntryMode: DatePickerEntryMode.calendarOnly,
+    final chosen = await chooseDates(
+      context,
+      current: widget.filter.dates,
+      today: widget.today(),
     );
     if (chosen == null || !mounted) return;
     _open(
       account: widget.filter.accountId,
       category: widget.filter.categoryId,
-      dates: (
-        from: CalendarDate.of(chosen.start),
-        until: CalendarDate.of(chosen.end).addDays(1),
-      ),
+      dates: chosen,
     );
   }
 

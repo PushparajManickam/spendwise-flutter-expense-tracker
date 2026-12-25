@@ -55,6 +55,7 @@ class const BudgetRow({
         remainingText(status, texts),
         texts.percentOfAmount(status.percent, formatMoney(status.limit)),
       ].join(', '),
+      subtitleLines: null,
       trailing: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [

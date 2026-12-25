@@ -108,3 +108,20 @@ goalHistory(:goal AS TEXT):
   SELECT id, contributed_on, amount_minor, is_transfer
     FROM goal_movements WHERE goal_id = :goal
    ORDER BY contributed_on DESC, created_at DESC, id DESC;
+
+totalsByDay(:from AS TEXT, :until AS TEXT):
+  SELECT occurred_on,
+         SUM(CASE kind WHEN 'income' THEN amount_minor ELSE 0 END) AS income_minor,
+         SUM(CASE kind WHEN 'expense' THEN amount_minor ELSE 0 END) AS spending_minor
+    FROM report_entries
+   WHERE occurred_on >= :from AND occurred_on < :until
+   GROUP BY occurred_on;
+
+totalsByAccount(:from AS TEXT, :until AS TEXT):
+  SELECT a.id, a.name,
+         SUM(CASE e.kind WHEN 'income' THEN e.amount_minor ELSE 0 END) AS income_minor,
+         SUM(CASE e.kind WHEN 'expense' THEN e.amount_minor ELSE 0 END) AS spending_minor
+    FROM report_entries e JOIN accounts a ON a.id = e.account_id
+   WHERE e.occurred_on >= :from AND e.occurred_on < :until
+   GROUP BY a.id
+   ORDER BY a.name COLLATE NOCASE;

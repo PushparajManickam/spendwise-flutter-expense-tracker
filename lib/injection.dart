@@ -30,6 +30,8 @@ import 'package:spendwise/features/recurring/data/drift_recurring_repository.dar
 import 'package:spendwise/features/recurring/domain/create_due_transactions.dart';
 import 'package:spendwise/features/recurring/domain/recurring_repository.dart';
 import 'package:spendwise/features/recurring/domain/save_recurring.dart';
+import 'package:spendwise/features/reports/data/drift_report_repository.dart';
+import 'package:spendwise/features/reports/domain/report.dart';
 import 'package:spendwise/features/settings/data/drift_settings_repository.dart';
 import 'package:spendwise/features/settings/domain/settings_repository.dart';
 import 'package:spendwise/features/transactions/data/drift_transaction_repository.dart';
@@ -72,6 +74,9 @@ void configureDependencies(
   ..registerLazySingleton<GoalRepository>(() => DriftGoalRepository(di(), now))
   ..registerLazySingleton(() => SaveGoal(di(), now, newId))
   ..registerLazySingleton(() => AddContribution(di(), di(), now, newId))
+  ..registerLazySingleton<ReportRepository>(
+    () => DriftReportRepository(di(), di(), now),
+  )
   ..registerLazySingleton<RecurringRepository>(
     () => DriftRecurringRepository(di(), now, newId),
   )
@@ -104,6 +109,7 @@ Widget provideDependencies(GetIt di, {required Widget child}) =>
         RepositoryProvider<GoalRepository>.value(value: di()),
         RepositoryProvider<SaveGoal>.value(value: di()),
         RepositoryProvider<AddContribution>.value(value: di()),
+        RepositoryProvider<ReportRepository>.value(value: di()),
         RepositoryProvider<RecurringRepository>.value(value: di()),
         RepositoryProvider<ArchiveAccount>.value(value: di()),
         RepositoryProvider<ArchiveCategory>.value(value: di()),

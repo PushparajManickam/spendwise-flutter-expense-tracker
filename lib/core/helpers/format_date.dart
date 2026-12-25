@@ -20,6 +20,10 @@ String formatShortDate(CalendarDate date) =>
 String formatMonth(YearMonth month) =>
     DateFormat('MMMM yyyy').format(DateTime(month.year, month.month));
 
+/// Dec
+String formatShortMonth(YearMonth month) =>
+    DateFormat('MMM').format(DateTime(month.year, month.month));
+
 /// 25 Jan to 24 Feb 2027. Both days belong to the range.
 String formatRange(DateRange range, AppLocalizations texts) {
   final last = range.until.addDays(-1);

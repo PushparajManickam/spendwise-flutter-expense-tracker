@@ -9,6 +9,9 @@ import 'package:spendwise/core/theme/app_sizes.dart';
 class const ItemRow({
   required final String title,
   final String? subtitle,
+
+  /// Two lines are enough for a note. Null shows everything.
+  final int? subtitleLines = 2,
   final Widget? leading,
   final Widget? trailing,
 
@@ -28,8 +31,8 @@ class const ItemRow({
         if (subtitle case final subtitle?)
           Text(
             subtitle,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+            maxLines: subtitleLines,
+            overflow: subtitleLines == null ? null : TextOverflow.ellipsis,
             style: styles.bodyMedium?.copyWith(
               color: context.scheme.onSurfaceVariant,
             ),

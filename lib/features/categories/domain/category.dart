@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:spendwise/core/constants/built_in_categories.dart';
+import 'package:spendwise/shared/models/money.dart';
 
 enum CategoryKind { income, expense }
 
@@ -46,3 +47,6 @@ final class const Category({
     archivedAt,
   ];
 }
+
+/// What a category earned or cost in some period.
+typedef CategoryTotal = ({Category category, Money amount});

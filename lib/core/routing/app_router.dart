@@ -39,6 +39,8 @@ import 'package:spendwise/features/recurring/presentation/recurring_cubit.dart';
 import 'package:spendwise/features/recurring/presentation/recurring_form_cubit.dart';
 import 'package:spendwise/features/recurring/presentation/recurring_form_page.dart';
 import 'package:spendwise/features/recurring/presentation/widgets/recurring_view.dart';
+import 'package:spendwise/features/reports/presentation/reports_cubit.dart';
+import 'package:spendwise/features/reports/presentation/reports_page.dart';
 import 'package:spendwise/features/settings/presentation/settings_page.dart';
 import 'package:spendwise/features/transactions/domain/transaction_repository.dart';
 import 'package:spendwise/features/transactions/presentation/transaction_form_cubit.dart';
@@ -108,6 +110,13 @@ GoRouter createRouter({String start = Routes.home}) => GoRouter(
                 },
               ),
             ),
+          ),
+        ),
+        _tab(
+          Routes.reports,
+          (context, _) => BlocProvider(
+            create: (_) => ReportsCubit(context.read()),
+            child: const ReportsPage(),
           ),
         ),
         _tab(

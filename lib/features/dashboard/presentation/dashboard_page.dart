@@ -9,9 +9,9 @@ import 'package:spendwise/core/helpers/format_money.dart';
 import 'package:spendwise/core/routing/routes.dart';
 import 'package:spendwise/core/theme/app_sizes.dart';
 import 'package:spendwise/features/budgets/presentation/widgets/budget_row.dart';
+import 'package:spendwise/features/categories/presentation/widgets/category_shares.dart';
 import 'package:spendwise/features/dashboard/domain/dashboard.dart';
 import 'package:spendwise/features/dashboard/presentation/dashboard_cubit.dart';
-import 'package:spendwise/features/dashboard/presentation/widgets/category_shares.dart';
 import 'package:spendwise/features/dashboard/presentation/widgets/spending_chart.dart';
 import 'package:spendwise/features/transactions/presentation/widgets/transaction_list.dart';
 import 'package:spendwise/shared/loading/watch_view.dart';
@@ -20,6 +20,7 @@ import 'package:spendwise/shared/widgets/item_row.dart';
 import 'package:spendwise/shared/widgets/on_resume.dart';
 import 'package:spendwise/shared/widgets/page_body.dart';
 import 'package:spendwise/shared/widgets/page_buttons.dart';
+import 'package:spendwise/shared/widgets/period_switcher.dart';
 
 /// Where the user stands: the balance today, and one month in detail.
 class const DashboardPage({super.key}) extends StatelessWidget {
@@ -46,7 +47,12 @@ class const DashboardPage({super.key}) extends StatelessWidget {
               SectionTitle(context.texts.byDay),
               SpendingChart(board),
               SectionTitle(context.texts.byCategory),
-              CategoryShares(board),
+              CategoryShares(
+                totals: board.categories,
+                dates: board.dates,
+                empty: context.texts.noSpending,
+                most: 5,
+              ),
               SectionTitle(context.texts.recentEntries),
               _Recent(board),
             ],
@@ -83,47 +89,18 @@ class const _MonthSwitcher(final DashboardData _board) extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = context.texts;
     final cubit = context.read<DashboardCubit>();
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSizes.small),
-      child: Row(
-        children: [
-          IconButton(
-            tooltip: texts.previousMonth,
-            icon: const Icon(Icons.chevron_left),
-            onPressed: _board.firstMonth < _board.month
-                ? () => cubit.move(-1)
-                : null,
-          ),
-          Expanded(
-            child: Semantics(
-              header: true,
-              liveRegion: true,
-              child: Column(
-                children: [
-                  Text(
-                    formatMonth(_board.month),
-                    style: context.textStyles.titleMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                  // Otherwise the name of the month would be misleading.
-                  if (_board.dates.from.day != 1)
-                    Text(
-                      formatRange(_board.dates, texts),
-                      textAlign: TextAlign.center,
-                    ),
-                ],
-              ),
-            ),
-          ),
-          IconButton(
-            tooltip: texts.nextMonth,
-            icon: const Icon(Icons.chevron_right),
-            onPressed: _board.month < _board.currentMonth
-                ? () => cubit.move(1)
-                : null,
-          ),
-        ],
-      ),
+    return PeriodSwitcher(
+      title: formatMonth(_board.month),
+      // Otherwise the name of the month would be misleading.
+      subtitle: _board.dates.from.day == 1
+          ? null
+          : formatRange(_board.dates, texts),
+      backText: texts.previousMonth,
+      forwardText: texts.nextMonth,
+      onBack: _board.firstMonth < _board.month ? () => cubit.move(-1) : null,
+      onForward: _board.month < _board.currentMonth
+          ? () => cubit.move(1)
+          : null,
     );
   }
 }

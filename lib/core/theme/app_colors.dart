@@ -63,20 +63,35 @@ const darkScheme = ColorScheme(
 class const AppColors({
   required final Color income,
   required final Color totalLine,
+
+  /// The bars of charts. They differ also for colour-blind people.
+  required final Color incomeBar,
+  required final Color spendingBar,
 }) extends ThemeExtension<AppColors> {
   static const light = AppColors(
     income: Color(0xFF1D6B41),
     totalLine: Color(0xFFFFC23D),
+    incomeBar: Color(0xFF2A8A57),
+    spendingBar: Color(0xFF4A5BD0),
   );
   static const dark = AppColors(
     income: Color(0xFF8ADBA8),
     totalLine: Color(0xFFFFC23D),
+    incomeBar: Color(0xFF2FA06A),
+    spendingBar: Color(0xFF8492F5),
   );
 
   @override
-  AppColors copyWith({Color? income, Color? totalLine}) => AppColors(
+  AppColors copyWith({
+    Color? income,
+    Color? totalLine,
+    Color? incomeBar,
+    Color? spendingBar,
+  }) => AppColors(
     income: income ?? this.income,
     totalLine: totalLine ?? this.totalLine,
+    incomeBar: incomeBar ?? this.incomeBar,
+    spendingBar: spendingBar ?? this.spendingBar,
   );
 
   @override
@@ -85,5 +100,7 @@ class const AppColors({
       : AppColors(
           income: Color.lerp(income, other.income, t)!,
           totalLine: Color.lerp(totalLine, other.totalLine, t)!,
+          incomeBar: Color.lerp(incomeBar, other.incomeBar, t)!,
+          spendingBar: Color.lerp(spendingBar, other.spendingBar, t)!,
         );
 }

@@ -6,6 +6,7 @@ abstract final class Routes {
   static const plan = '/plan';
   static const recurringPlans = '/plan?show=recurring';
   static const goals = '/plan?show=goals';
+  static const reports = '/reports';
   static const accounts = '/accounts';
   static const settings = '/settings';
   static const categories = '/settings/categories';
