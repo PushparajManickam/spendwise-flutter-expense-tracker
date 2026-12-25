@@ -99,6 +99,38 @@ final class const TransactionDraft({
   ];
 }
 
+/// The rules that an entry and a recurring transaction share. The rules for the
+/// date differ.
+Set<Enum> checkEntry(TransactionDraft draft) {
+  final (:money, :problem) = readAmount(draft.amountText);
+  final isTransfer = draft.type == TransactionType.transfer;
+  return {
+    ?problem,
+    if (money == Money.zero) TransactionProblem.amountZero,
+    if (draft.accountId == null) TransactionProblem.accountMissing,
+    if (isTransfer && draft.toAccountId == null)
+      TransactionProblem.toAccountMissing,
+    if (!isTransfer && draft.categoryId == null)
+      TransactionProblem.categoryMissing,
+    if (isTransfer &&
+        draft.accountId != null &&
+        draft.accountId == draft.toAccountId)
+      TransactionProblem.sameAccount,
+    if (draft.date < CalendarDate.parse(Limits.firstDate))
+      TransactionProblem.dateTooOld,
+    if (draft.note.trim().runes.length > Limits.noteLength)
+      TransactionProblem.noteTooLong,
+  };
+}
+
+/// Only for a draft without problems.
+TransactionDetails detailsOf(TransactionDraft draft) => switch (draft.type) {
+  TransactionType.income => Income(draft.categoryId!),
+  TransactionType.expense => Expense(draft.categoryId!),
+  TransactionType.refund => Refund(draft.categoryId!),
+  TransactionType.transfer => Transfer(draft.toAccountId!),
+};
+
 /// Checks a draft and stores it. The rules of a valid entry live here.
 final class const SaveTransaction(
   final TransactionRepository _repository,
@@ -107,31 +139,12 @@ final class const SaveTransaction(
 ) {
   /// All problems at once. [original] is the stored version when an entry is
   /// edited.
-  Set<Enum> check(TransactionDraft draft, {Transaction? original}) {
-    final (:money, :problem) = readAmount(draft.amountText);
-    final isTransfer = draft.type == TransactionType.transfer;
-    final today = CalendarDate.of(_now());
-    final note = draft.note.trim();
-    return {
-      ?problem,
-      if (money == Money.zero) TransactionProblem.amountZero,
-      if (draft.accountId == null) TransactionProblem.accountMissing,
-      if (isTransfer && draft.toAccountId == null)
-        TransactionProblem.toAccountMissing,
-      if (!isTransfer && draft.categoryId == null)
-        TransactionProblem.categoryMissing,
-      if (isTransfer &&
-          draft.accountId != null &&
-          draft.accountId == draft.toAccountId)
-        TransactionProblem.sameAccount,
-      // An old entry may keep a date that a wrong clock put in the future.
-      if (today < draft.date && draft.date != original?.date)
-        TransactionProblem.dateInFuture,
-      if (draft.date < CalendarDate.parse(Limits.firstDate))
-        TransactionProblem.dateTooOld,
-      if (note.runes.length > Limits.noteLength) TransactionProblem.noteTooLong,
-    };
-  }
+  Set<Enum> check(TransactionDraft draft, {Transaction? original}) => {
+    ...checkEntry(draft),
+    // An old entry may keep a date that a wrong clock put in the future.
+    if (CalendarDate.of(_now()) < draft.date && draft.date != original?.date)
+      TransactionProblem.dateInFuture,
+  };
 
   Future<Result<void>> call(
     TransactionDraft draft, {
@@ -149,11 +162,13 @@ final class const SaveTransaction(
         accountId: draft.accountId!,
         note: draft.note.trim(),
         photos: draft.photos,
-        details: switch (draft.type) {
-          TransactionType.income => Income(draft.categoryId!),
-          TransactionType.expense => Expense(draft.categoryId!),
-          TransactionType.refund => Refund(draft.categoryId!),
-          TransactionType.transfer => Transfer(draft.toAccountId!),
+        source: original?.source,
+        details: switch ((detailsOf(draft), original?.details)) {
+          // Still money for the same goal, as long as it goes to its account.
+          (Transfer(:final toAccountId), final Transfer old)
+              when toAccountId == old.toAccountId =>
+            old,
+          (final details, _) => details,
         },
       ),
     );

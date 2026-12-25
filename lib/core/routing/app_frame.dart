@@ -20,6 +20,7 @@ class const AppFrame(final StatefulNavigationShell _tabs, {super.key})
     final tabs = [
       (Icons.home_outlined, Icons.home, texts.tabHome),
       (Icons.receipt_long_outlined, Icons.receipt_long, texts.tabTransactions),
+      (Icons.event_note_outlined, Icons.event_note, texts.tabPlan),
       (
         Icons.account_balance_wallet_outlined,
         Icons.account_balance_wallet,

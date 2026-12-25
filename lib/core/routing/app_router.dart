@@ -20,6 +20,11 @@ import 'package:spendwise/features/categories/presentation/category_form_cubit.d
 import 'package:spendwise/features/categories/presentation/category_form_page.dart';
 import 'package:spendwise/features/dashboard/presentation/dashboard_cubit.dart';
 import 'package:spendwise/features/dashboard/presentation/dashboard_page.dart';
+import 'package:spendwise/features/plan/presentation/plan_page.dart';
+import 'package:spendwise/features/recurring/presentation/recurring_cubit.dart';
+import 'package:spendwise/features/recurring/presentation/recurring_form_cubit.dart';
+import 'package:spendwise/features/recurring/presentation/recurring_form_page.dart';
+import 'package:spendwise/features/recurring/presentation/widgets/recurring_view.dart';
 import 'package:spendwise/features/settings/presentation/settings_page.dart';
 import 'package:spendwise/features/transactions/domain/transaction_repository.dart';
 import 'package:spendwise/features/transactions/presentation/transaction_form_cubit.dart';
@@ -64,6 +69,29 @@ GoRouter createRouter({String start = Routes.home}) => GoRouter(
           ),
         ),
         _tab(
+          Routes.plan,
+          (context, state) => MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (_) => RecurringCubit(context.read(), context.read()),
+              ),
+            ],
+            child: Builder(
+              builder: (context) => PlanPage(
+                first: switch (state.uri.queryParameters['show']) {
+                  'recurring' => 1,
+                  'goals' => 2,
+                  _ => 0,
+                },
+                budgets: const SizedBox(),
+                recurring: const RecurringView(),
+                goals: const SizedBox(),
+                onResume: () => context.read<RecurringCubit>().follow(),
+              ),
+            ),
+          ),
+        ),
+        _tab(
           Routes.accounts,
           (context, _) => BlocProvider(
             create: (_) => AccountsCubit(context.read()),
@@ -96,6 +124,8 @@ GoRouter createRouter({String start = Routes.home}) => GoRouter(
         child: const CorrectBalancePage(),
       ),
     ),
+    _recurringForm(Routes.newRecurring),
+    _recurringForm('/plan/recurring/:id'),
     GoRoute(
       path: Routes.settings,
       builder: (context, _) => SettingsPage(today: () => _today(context)),
@@ -159,6 +189,22 @@ GoRoute _categoryForm(String path) => GoRoute(
           : CategoryKind.expense,
     ),
     child: const CategoryFormPage(),
+  ),
+);
+
+GoRoute _recurringForm(String path) => GoRoute(
+  path: path,
+  builder: (context, state) => BlocProvider(
+    create: (_) => RecurringFormCubit(
+      context.read(),
+      context.read(),
+      context.read(),
+      context.read(),
+      context.read(),
+      context.read(),
+      state.pathParameters['id'],
+    ),
+    child: const RecurringFormPage(),
   ),
 );
 

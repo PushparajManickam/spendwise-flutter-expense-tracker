@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/app_jobs.dart';
 import 'package:spendwise/core/extensions/build_context.dart';
 import 'package:spendwise/core/helpers/week_start.dart';
 import 'package:spendwise/core/routing/app_router.dart';
@@ -50,6 +51,7 @@ class _SpendWiseAppState extends State<SpendWiseApp> {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: _router,
+        builder: (_, child) => AppJobs(router: _router, child: child!),
       ),
     ),
   );

@@ -9,6 +9,7 @@ const defaultSettings = AppSettings(
   theme: ThemeChoice.system,
   monthStartDay: 1,
   weekStartDay: 1,
+  reminderMinute: 540,
 );
 
 /// Keeps the settings in memory. With a [failure], nothing can be saved.

@@ -14,54 +14,36 @@ import 'package:spendwise/features/transactions/presentation/widgets/transaction
 import 'package:spendwise/shared/loading/watch_view.dart';
 import 'package:spendwise/shared/widgets/amount_text.dart';
 import 'package:spendwise/shared/widgets/item_row.dart';
+import 'package:spendwise/shared/widgets/on_resume.dart';
 import 'package:spendwise/shared/widgets/page_body.dart';
 import 'package:spendwise/shared/widgets/page_buttons.dart';
 
 /// Where the user stands: the balance today, and one month in detail.
-class const DashboardPage({super.key}) extends StatefulWidget {
+class const DashboardPage({super.key}) extends StatelessWidget {
   @override
-  State<DashboardPage> createState() => _DashboardPageState();
-}
-
-class _DashboardPageState extends State<DashboardPage> {
-  late final AppLifecycleListener _lifecycle;
-
-  @override
-  void initState() {
-    super.initState();
-    // Overnight, another day or month may have begun.
-    _lifecycle = AppLifecycleListener(
-      onResume: () => context.read<DashboardCubit>().follow(),
-    );
-  }
-
-  @override
-  void dispose() {
-    _lifecycle.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(context.texts.tabHome),
-      actions: const [SettingsButton()],
-    ),
-    body: PageBody(
-      child: WatchView<DashboardCubit, DashboardData>(
-        builder: (context, board) => ListView(
-          padding: listPadding,
-          children: [
-            _Total(board),
-            _MonthSwitcher(board),
-            _MonthSums(board),
-            SectionTitle(context.texts.byDay),
-            SpendingChart(board),
-            SectionTitle(context.texts.byCategory),
-            CategoryShares(board),
-            SectionTitle(context.texts.recentEntries),
-            _Recent(board),
-          ],
+  Widget build(BuildContext context) => OnResume(
+    onResume: () => context.read<DashboardCubit>().follow(),
+    child: Scaffold(
+      appBar: AppBar(
+        title: Text(context.texts.tabHome),
+        actions: const [SettingsButton()],
+      ),
+      body: PageBody(
+        child: WatchView<DashboardCubit, DashboardData>(
+          builder: (context, board) => ListView(
+            padding: listPadding,
+            children: [
+              _Total(board),
+              _MonthSwitcher(board),
+              _MonthSums(board),
+              SectionTitle(context.texts.byDay),
+              SpendingChart(board),
+              SectionTitle(context.texts.byCategory),
+              CategoryShares(board),
+              SectionTitle(context.texts.recentEntries),
+              _Recent(board),
+            ],
+          ),
         ),
       ),
     ),

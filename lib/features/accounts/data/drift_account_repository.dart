@@ -7,6 +7,7 @@ import 'package:spendwise/features/accounts/domain/account.dart';
 import 'package:spendwise/features/accounts/domain/account_repository.dart';
 import 'package:spendwise/features/transactions/domain/transaction_repository.dart';
 import 'package:spendwise/shared/models/money.dart';
+import 'package:spendwise/shared/models/used_by.dart';
 
 final class const DriftAccountRepository(
   final AppDatabase _db,
@@ -39,6 +40,12 @@ final class const DriftAccountRepository(
 
   @override
   Future<bool> isUsed(String id) => _db.accountIsUsed(id).getSingle();
+
+  @override
+  Future<List<UsedBy>> usedBy(String id) => _db
+      .accountUsers(id)
+      .map((row) => (kind: UserKind.values.byName(row.kind), name: row.name))
+      .get();
 
   @override
   Future<Result<void>> save(Account account) => guard(

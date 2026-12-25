@@ -31,13 +31,21 @@ final class const Refund(final String categoryId) extends TransactionDetails {
   List<Object?> get props => [categoryId];
 }
 
-final class const Transfer(final String toAccountId)
-    extends TransactionDetails {
+final class const Transfer(
+  final String toAccountId, {
+
+  /// Set when the transfer is a contribution to a savings goal.
+  final String? goalId,
+}) extends TransactionDetails {
   @override
   TransactionType get type => .transfer;
   @override
-  List<Object?> get props => [toAccountId];
+  List<Object?> get props => [toAccountId, goalId];
 }
+
+/// Where an entry came from that nobody typed. The due date stays when the
+/// recurring transaction is deleted.
+typedef DueSource = ({String? recurringId, CalendarDate dueOn});
 
 final class const Transaction({
   required final String id,
@@ -48,6 +56,7 @@ final class const Transaction({
   required final DateTime createdAt,
   final String note = '',
   final List<String> photos = const [],
+  final DueSource? source,
 }) extends Equatable {
   @override
   List<Object?> get props => [
@@ -59,5 +68,6 @@ final class const Transaction({
     createdAt,
     note,
     photos,
+    source,
   ];
 }

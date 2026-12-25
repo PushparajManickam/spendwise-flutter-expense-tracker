@@ -1,4 +1,3 @@
-import 'package:spendwise/core/constants/limits.dart';
 import 'package:spendwise/core/errors/result.dart';
 import 'package:spendwise/core/services/photo_store.dart';
 import 'package:spendwise/core/utils/clock.dart';
@@ -6,6 +5,7 @@ import 'package:spendwise/features/accounts/domain/account_repository.dart';
 import 'package:spendwise/features/transactions/domain/save_transaction.dart';
 import 'package:spendwise/features/transactions/domain/transaction.dart';
 import 'package:spendwise/features/transactions/domain/transaction_repository.dart';
+import 'package:spendwise/features/transactions/domain/usual_account.dart';
 import 'package:spendwise/shared/forms/draft_cubit.dart';
 import 'package:spendwise/shared/models/calendar_date.dart';
 
@@ -28,8 +28,6 @@ class TransactionFormCubit(
   /// What was deleted. Saving it again is the undo.
   Transaction? deleted;
 
-  CalendarDate get firstDate => CalendarDate.parse(Limits.firstDate);
-
   CalendarDate get today => CalendarDate.of(_now());
 
   /// Today. An entry that already lies in the future may keep its date.
@@ -46,20 +44,8 @@ class TransactionFormCubit(
     }
     return TransactionDraft(
       date: CalendarDate.of(_now()),
-      accountId:
-          _accountId ??
-          await _repository.lastUsedAccountId() ??
-          await _oldestAccountId(),
+      accountId: _accountId ?? await usualAccountId(_repository, _accounts),
     );
-  }
-
-  /// For the first entry of all: usually "Cash", which every user starts with.
-  Future<String?> _oldestAccountId() async {
-    final active = [
-      for (final (:account, balance: _) in await _accounts.balances())
-        if (!account.isArchived) account,
-    ]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
-    return active.firstOrNull?.id;
   }
 
   @override

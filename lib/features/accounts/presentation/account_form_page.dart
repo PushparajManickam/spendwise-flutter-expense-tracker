@@ -61,6 +61,7 @@ class const AccountFormPage({super.key}) extends StatelessWidget {
             ArchiveButtons(
               isArchived: cubit.isArchived,
               hint: texts.archiveAccountHint,
+              usedBy: cubit.usedBy,
               onToggle: cubit.toggleArchived,
               deleteText: texts.deleteAccountText(state.first!.name),
               onDelete: cubit.canDelete ? cubit.delete : null,

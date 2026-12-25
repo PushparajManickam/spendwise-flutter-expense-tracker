@@ -6,6 +6,8 @@ import 'package:get_it/get_it.dart';
 import 'package:spendwise/app.dart';
 import 'package:spendwise/core/database/app_database.dart';
 import 'package:spendwise/core/database/open_database.dart';
+import 'package:spendwise/core/services/notifications.dart';
+import 'package:spendwise/core/services/phone_notifications.dart';
 import 'package:spendwise/core/services/phone_photo_store.dart';
 import 'package:spendwise/core/services/photo_store.dart';
 import 'package:spendwise/core/utils/clock.dart';
@@ -24,7 +26,11 @@ Future<void> bootstrap() async {
     _report(error, stack);
     return true; // Handled. Anything else could end the app.
   };
-  await startApp(openDatabase, PhonePhotoStore.open);
+  await startApp(
+    openDatabase,
+    PhonePhotoStore.open,
+    notifications: PhoneNotifications.forThisSystem(),
+  );
 }
 
 /// Opens the database, connects the parts and shows the app. If that fails,
@@ -34,11 +40,18 @@ Future<void> startApp(
   Future<PhotoStore> Function() openPhotos, {
   void Function(Widget app) show = runApp,
   Clock now = DateTime.now,
+  Notifications notifications = const NoNotifications(),
 }) async {
   final di = GetIt.instance;
   try {
     final photos = await openPhotos();
-    configureDependencies(di, database: await open(), photos: photos, now: now);
+    configureDependencies(
+      di,
+      database: await open(),
+      photos: photos,
+      notifications: notifications,
+      now: now,
+    );
     final settings = di<SettingsRepository>();
     // The first query creates or opens the file. Reading before the first
     // picture also means that the app never appears in the wrong theme.
@@ -60,7 +73,13 @@ Future<void> startApp(
     await di.reset(); // Closes the database too.
     show(
       StartFailedApp(
-        onTryAgain: () => startApp(open, openPhotos, show: show, now: now),
+        onTryAgain: () => startApp(
+          open,
+          openPhotos,
+          show: show,
+          now: now,
+          notifications: notifications,
+        ),
       ),
     );
   }

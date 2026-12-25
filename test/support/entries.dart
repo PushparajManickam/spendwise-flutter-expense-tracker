@@ -1,10 +1,13 @@
 import 'package:spendwise/core/database/app_database.dart';
 import 'package:spendwise/core/errors/result.dart';
+import 'package:spendwise/core/utils/new_id.dart';
 import 'package:spendwise/features/accounts/data/drift_account_repository.dart';
 import 'package:spendwise/features/accounts/domain/account.dart';
 import 'package:spendwise/features/categories/data/drift_category_repository.dart';
 import 'package:spendwise/features/categories/domain/category.dart';
 import 'package:spendwise/features/dashboard/data/drift_dashboard_repository.dart';
+import 'package:spendwise/features/recurring/data/drift_recurring_repository.dart';
+import 'package:spendwise/features/recurring/domain/recurring.dart';
 import 'package:spendwise/features/transactions/data/drift_transaction_repository.dart';
 import 'package:spendwise/features/transactions/domain/transaction.dart';
 import 'package:spendwise/shared/models/calendar_date.dart';
@@ -23,6 +26,7 @@ class TestData {
   late final accounts = DriftAccountRepository(db, transactions, testNow);
   late final categories = DriftCategoryRepository(db, testNow);
   late final transactions = DriftTransactionRepository(db, testNow);
+  late final recurring = DriftRecurringRepository(db, testNow, newId);
   late final dashboard = DriftDashboardRepository(
     db,
     accounts,
@@ -80,6 +84,34 @@ class TestData {
     ok(await transactions.save(entry));
   }
 }
+
+/// Rent of ₹250.00 from the wallet, every month from 1 August 2026.
+RecurringTransaction plan({
+  String id = 'rent',
+  TransactionDetails details = const Expense('snacks'),
+  int paise = 25000,
+  Frequency frequency = Frequency.monthly,
+  String start = '2026-08-01',
+  String? end,
+  String? next,
+  String note = 'Rent',
+  bool remind = false,
+  String account = 'wallet',
+}) => RecurringTransaction(
+  id: id,
+  details: details,
+  amount: Money(paise),
+  accountId: account,
+  frequency: frequency,
+  start: CalendarDate.parse(start),
+  end: end == null ? null : CalendarDate.parse(end),
+  nextDue: CalendarDate.parse(next ?? start),
+  note: note,
+  remind: remind,
+  createdAt: testNow().toUtc(),
+);
+
+final CalendarDate testToday = CalendarDate.of(testNow());
 
 var _count = 0;
 

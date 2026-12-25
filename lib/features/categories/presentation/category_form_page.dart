@@ -80,6 +80,7 @@ class const CategoryFormPage({super.key}) extends StatelessWidget {
             ArchiveButtons(
               isArchived: cubit.isArchived,
               hint: texts.archiveCategoryHint,
+              usedBy: cubit.usedBy,
               onToggle: cubit.toggleArchived,
               deleteText: texts.deleteCategoryText(state.first!.name),
               onDelete: cubit.canDelete ? cubit.delete : null,

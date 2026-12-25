@@ -1,20 +1,24 @@
 import 'package:spendwise/core/errors/result.dart';
-import 'package:spendwise/core/utils/clock.dart';
+import 'package:spendwise/features/categories/domain/archive_category.dart';
 import 'package:spendwise/features/categories/domain/category.dart';
 import 'package:spendwise/features/categories/domain/category_repository.dart';
 import 'package:spendwise/features/categories/domain/save_category.dart';
 import 'package:spendwise/shared/forms/draft_cubit.dart';
+import 'package:spendwise/shared/models/used_by.dart';
 
 /// Adds or edits a category. Without an id it is a new one of [_newKind].
 class CategoryFormCubit(
   final CategoryRepository _repository,
   final SaveCategory _save,
-  final Clock _now, {
+  final ArchiveCategory _archive, {
   final String? _id,
   final CategoryKind _newKind = CategoryKind.expense,
 }) extends DraftCubit<CategoryDraft> {
   Category? _original;
   bool _isUsed = true;
+
+  /// What has to be ended before it can be archived.
+  List<UsedBy> usedBy = const [];
 
   bool get isNew => _id == null;
   bool get isArchived => _original?.isArchived ?? false;
@@ -35,6 +39,7 @@ class CategoryFormCubit(
     if (original == null || original.isBuiltIn) return null;
     _original = original;
     _isUsed = await _repository.isUsed(id);
+    usedBy = await _repository.usedBy(id);
     return CategoryDraft(
       kind: original.kind,
       icon: original.icon,
@@ -51,10 +56,7 @@ class CategoryFormCubit(
       _save(draft, original: _original);
 
   /// Hides the category from forms, or brings it back.
-  Future<void> toggleArchived() => run(
-    () =>
-        _repository.save(_original!.withArchivedAt(isArchived ? null : _now())),
-  );
+  Future<void> toggleArchived() => run(() => _archive(_original!));
 
   Future<void> delete() =>
       run(() => _repository.delete(_id!), done: DraftStatus.deleted);

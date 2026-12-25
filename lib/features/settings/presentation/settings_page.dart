@@ -82,6 +82,21 @@ class const SettingsPage({
     if (day != null) await cubit.change(settings.copyWith(weekStartDay: day));
   }
 
+  Future<void> _chooseReminderTime(
+    BuildContext context,
+    AppSettings settings,
+  ) async {
+    final cubit = context.read<SettingsCubit>();
+    final time = await showTimePicker(
+      context: context,
+      initialTime: _timeOf(settings.reminderMinute),
+    );
+    if (time == null) return;
+    await cubit.change(
+      settings.copyWith(reminderMinute: time.hour * 60 + time.minute),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final texts = context.texts;
@@ -141,6 +156,15 @@ class const SettingsPage({
                   trailing: Text(formatWeekday(state.settings.weekStartDay)),
                   onTap: () => _chooseWeekStart(context, state.settings),
                 ),
+                ItemRow(
+                  leading: const Icon(Icons.notifications_outlined),
+                  title: texts.reminderTime,
+                  subtitle: texts.reminderTimeHint,
+                  trailing: Text(
+                    _timeOf(state.settings.reminderMinute).format(context),
+                  ),
+                  onTap: () => _chooseReminderTime(context, state.settings),
+                ),
               ],
             ),
           ),
@@ -149,3 +173,6 @@ class const SettingsPage({
     );
   }
 }
+
+TimeOfDay _timeOf(int minute) =>
+    TimeOfDay(hour: minute ~/ 60, minute: minute % 60);

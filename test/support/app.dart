@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/bootstrap.dart';
 
 import 'entries.dart';
+import 'notifications.dart';
 import 'photos.dart';
 import 'show.dart';
 
@@ -21,6 +22,10 @@ class TestApp {
   final WidgetTester tester;
   final data = TestData();
   final photos = FakePhotoStore();
+  final notifications = FakeNotifications();
+
+  /// The clock of the phone. A test can move it.
+  DateTime time = testNow();
 
   /// Starts the app after [prepare] and waits for the first page.
   Future<void> start({
@@ -34,7 +39,8 @@ class TestApp {
         () async => data.db,
         () async => photos,
         show: (widget) => app = widget,
-        now: testNow,
+        now: () => time,
+        notifications: notifications,
       );
     });
     await tester.pumpWidget(app);
@@ -48,6 +54,19 @@ class TestApp {
       await tester.runAsync(pumpEventQueue);
       await tester.pumpAndSettle();
     }
+  }
+
+  /// Puts the app into the background and back to the front.
+  Future<void> leaveAndReturn() async {
+    [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await settle();
   }
 
   Future<T> read<T>(Future<T> Function() query) async =>

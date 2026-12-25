@@ -5,6 +5,9 @@ import 'package:spendwise/core/errors/result.dart';
 import 'package:spendwise/core/utils/clock.dart';
 import 'package:spendwise/features/categories/domain/category.dart';
 import 'package:spendwise/features/categories/domain/category_repository.dart';
+import 'package:spendwise/shared/models/calendar_date.dart';
+import 'package:spendwise/shared/models/used_by.dart';
+import 'package:spendwise/shared/models/year_month.dart';
 
 final class const DriftCategoryRepository(
   final AppDatabase _db,
@@ -24,6 +27,19 @@ final class const DriftCategoryRepository(
 
   @override
   Future<bool> isUsed(String id) => _db.categoryIsUsed(id).getSingle();
+
+  @override
+  Future<List<UsedBy>> usedBy(String id) async {
+    final settings = await _db.select(_db.appSettings).getSingle();
+    final month = YearMonth.containing(
+      CalendarDate.of(_now()),
+      startDay: settings.monthStartDay,
+    );
+    return await _db
+        .categoryUsers(id, month.iso)
+        .map((row) => (kind: UserKind.values.byName(row.kind), name: row.name))
+        .get();
+  }
 
   @override
   Future<Result<void>> save(Category category) => guard(

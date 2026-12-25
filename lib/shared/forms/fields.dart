@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/core/constants/limits.dart';
 import 'package:spendwise/core/errors/failure.dart';
 import 'package:spendwise/core/extensions/build_context.dart';
+import 'package:spendwise/core/helpers/format_date.dart';
 import 'package:spendwise/core/theme/app_sizes.dart';
 import 'package:spendwise/l10n/app_localizations.dart';
 import 'package:spendwise/shared/forms/draft_cubit.dart';
+import 'package:spendwise/shared/models/calendar_date.dart';
 import 'package:spendwise/shared/models/typed_text.dart';
 
 String? amountError(Set<Enum> problems, AppLocalizations texts) =>
@@ -110,6 +114,9 @@ class const PickField({
   required final VoidCallback onTap,
   final Widget? leading,
   final String? error,
+
+  /// Set when the field may be empty again.
+  final VoidCallback? onRemoved,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -132,11 +139,55 @@ class const PickField({
                   padding: const EdgeInsets.all(AppSizes.small),
                   child: leading,
                 ),
-          suffixIcon: const Icon(Icons.arrow_drop_down),
+          suffixIcon: value == null || onRemoved == null
+              ? const Icon(Icons.arrow_drop_down)
+              : IconButton(
+                  tooltip: context.texts.removeValue(label),
+                  icon: const Icon(Icons.clear),
+                  onPressed: onRemoved,
+                ),
         ),
         child: value == null ? null : Text(value!),
       ),
     ),
+  );
+}
+
+/// A day. A tap opens the calendar.
+class const DateField({
+  required final String label,
+  required final CalendarDate? value,
+
+  /// The day that the calendar marks.
+  required final CalendarDate today,
+  required final ValueChanged<CalendarDate> onChanged,
+
+  /// The last day to choose from. Without it, the next hundred years.
+  final CalendarDate? last,
+  final String? error,
+  final VoidCallback? onRemoved,
+  super.key,
+}) extends StatelessWidget {
+  Future<void> _choose(BuildContext context) async {
+    final chosen = await showDatePicker(
+      context: context,
+      initialDate: (value ?? today).asDateTime,
+      currentDate: today.asDateTime,
+      firstDate: CalendarDate.parse(Limits.firstDate).asDateTime,
+      lastDate: (last ?? today.addMonths(1200)).asDateTime,
+      initialEntryMode: DatePickerEntryMode.calendarOnly,
+    );
+    if (chosen != null && context.mounted) onChanged(CalendarDate.of(chosen));
+  }
+
+  @override
+  Widget build(BuildContext context) => PickField(
+    label: label,
+    value: value == null ? null : formatDay(value!),
+    leading: const Icon(Icons.calendar_today_outlined),
+    error: error,
+    onTap: () => unawaited(_choose(context)),
+    onRemoved: onRemoved,
   );
 }
 

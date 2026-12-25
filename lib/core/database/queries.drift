@@ -8,15 +8,40 @@ accountBalances:
    ORDER BY a.name COLLATE NOCASE, a.created_at;
 
 accountIsUsed(:id AS TEXT):
-  SELECT EXISTS (SELECT 1 FROM account_movements WHERE account_id = :id);
+  SELECT EXISTS (SELECT 1 FROM account_movements WHERE account_id = :id)
+      OR EXISTS (SELECT 1 FROM recurring_transactions WHERE :id IN (account_id, to_account_id))
+      OR EXISTS (SELECT 1 FROM savings_goals WHERE account_id = :id);
+
+-- What would stop working if the account were archived.
+accountUsers(:id AS TEXT):
+  SELECT 'recurring' AS kind, COALESCE(NULLIF(r.note, ''), c.name) AS name
+    FROM recurring_transactions r LEFT JOIN categories c ON c.id = r.category_id
+   WHERE :id IN (r.account_id, r.to_account_id) AND r.next_due_on IS NOT NULL
+  UNION ALL
+  SELECT 'goal', name FROM savings_goals WHERE account_id = :id AND archived_at IS NULL;
 
 categoryIsUsed(:id AS TEXT):
-  SELECT EXISTS (SELECT 1 FROM transactions WHERE category_id = :id);
+  SELECT EXISTS (SELECT 1 FROM transactions WHERE category_id = :id)
+      OR EXISTS (SELECT 1 FROM recurring_transactions WHERE category_id = :id)
+      OR EXISTS (SELECT 1 FROM budgets WHERE category_id = :id);
+
+-- The same for a category. A budget that has ended does not need it.
+categoryUsers(:id AS TEXT, :month AS TEXT):
+  SELECT 'recurring' AS kind, COALESCE(NULLIF(r.note, ''), c.name) AS name
+    FROM recurring_transactions r JOIN categories c ON c.id = r.category_id
+   WHERE r.category_id = :id AND r.next_due_on IS NOT NULL
+  UNION ALL
+  SELECT 'budget', c.name FROM budgets b JOIN categories c ON c.id = b.category_id
+   WHERE b.category_id = :id
+     AND (EXISTS (SELECT 1 FROM budget_limits l WHERE l.budget_id = b.id
+                     AND l.only_this_month = 1 AND l.month >= :month)
+          OR (SELECT l.limit_minor FROM budget_limits l WHERE l.budget_id = b.id
+                 AND l.only_this_month = 0 ORDER BY l.month DESC LIMIT 1) IS NOT NULL);
 
 -- The newest entry that somebody typed for an account that is still in use.
 lastUsedAccount:
   SELECT a.id FROM transactions t JOIN accounts a ON a.id = t.account_id
-   WHERE a.archived_at IS NULL
+   WHERE a.archived_at IS NULL AND t.recurring_due_on IS NULL
    ORDER BY t.created_at DESC LIMIT 1;
 
 transactionItems:
@@ -64,3 +89,12 @@ spendingByDay(:from AS TEXT, :until AS TEXT):
 
 firstEntryDate:
   SELECT MIN(occurred_on) FROM transactions;
+
+recurringItems:
+  SELECT r.**, a.name AS account_name, b.name AS to_account_name,
+         c.name AS category_name, c.icon AS category_icon, c.color AS category_color
+    FROM recurring_transactions r
+    JOIN accounts a ON a.id = r.account_id
+    LEFT JOIN accounts b ON b.id = r.to_account_id
+    LEFT JOIN categories c ON c.id = r.category_id
+   ORDER BY r.next_due_on IS NULL, r.next_due_on, r.created_at;

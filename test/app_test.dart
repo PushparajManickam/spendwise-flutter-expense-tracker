@@ -14,6 +14,7 @@ import 'package:spendwise/core/routing/app_router.dart';
 import 'package:spendwise/core/routing/routes.dart';
 import 'package:spendwise/core/theme/app_theme.dart';
 import 'package:spendwise/features/accounts/domain/account.dart';
+import 'package:spendwise/features/recurring/domain/recurring.dart';
 import 'package:spendwise/features/settings/presentation/settings_cubit.dart';
 import 'package:spendwise/features/transactions/domain/transaction.dart';
 import 'package:spendwise/injection.dart';
@@ -278,6 +279,23 @@ void main() {
     ]) {
       await data.add(e);
     }
+    ok(
+      await data.recurring.save(
+        plan(note: '', details: const Transfer('bank'), remind: true),
+        testToday,
+      ),
+    );
+    ok(
+      await data.recurring.save(
+        plan(
+          id: 'daily',
+          frequency: Frequency.daily,
+          paise: 999999999999,
+          end: '2027-07-31',
+        ),
+        testToday,
+      ),
+    );
     final accounts = [
       for (final item in await data.accounts.balances()) item.account,
     ];
@@ -358,7 +376,7 @@ void main() {
     );
     final formatted = RegExp(
       r'^[−₹\d,.\s]*$|^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$|^\d+ [A-Z][a-z]{2}|'
-      r'^[A-Z][a-z]+ \d{4}$|^Monday$|^Tab \d of \d$',
+      r'^[A-Z][a-z]+ \d{4}$|^Monday$|^\d+:\d+ [AP]M$|^Tab \d of \d$',
     );
     // The same pages again, in the test language.
     final router = createRouter();
@@ -417,6 +435,9 @@ final List<String> _pages = [
     until: '2026-08-01',
   ),
   Routes.filteredTransactions(category: 'nothing'),
+  Routes.recurringPlans,
+  Routes.newRecurring,
+  Routes.recurring('rent'),
   Routes.accounts,
   Routes.newTransaction(),
   Routes.transaction('x'),

@@ -12,17 +12,27 @@ final class const AppSettings({
 
   /// 1 is Monday and 7 is Sunday, as in [DateTime.weekday].
   required final int weekStartDay,
+
+  /// When a reminder comes, in minutes after midnight.
+  required final int reminderMinute,
 }) extends Equatable {
   AppSettings copyWith({
     ThemeChoice? theme,
     int? monthStartDay,
     int? weekStartDay,
+    int? reminderMinute,
   }) => AppSettings(
     theme: theme ?? this.theme,
     monthStartDay: monthStartDay ?? this.monthStartDay,
     weekStartDay: weekStartDay ?? this.weekStartDay,
+    reminderMinute: reminderMinute ?? this.reminderMinute,
   );
 
   @override
-  List<Object?> get props => [theme, monthStartDay, weekStartDay];
+  List<Object?> get props => [
+    theme,
+    monthStartDay,
+    weekStartDay,
+    reminderMinute,
+  ];
 }

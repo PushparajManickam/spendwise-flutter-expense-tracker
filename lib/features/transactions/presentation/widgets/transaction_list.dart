@@ -6,9 +6,9 @@ import 'package:spendwise/core/extensions/build_context.dart';
 import 'package:spendwise/core/helpers/format_date.dart';
 import 'package:spendwise/core/routing/routes.dart';
 import 'package:spendwise/core/theme/app_sizes.dart';
-import 'package:spendwise/features/categories/presentation/widgets/category_icon.dart';
 import 'package:spendwise/features/transactions/domain/transaction.dart';
 import 'package:spendwise/features/transactions/domain/transaction_repository.dart';
+import 'package:spendwise/features/transactions/presentation/widgets/entry_icon.dart';
 import 'package:spendwise/shared/models/money.dart';
 import 'package:spendwise/shared/widgets/amount_text.dart';
 import 'package:spendwise/shared/widgets/item_row.dart';
@@ -24,8 +24,10 @@ typedef TransactionLine = ({
 
 /// The amount of an entry as the whole purse sees it. A transfer changes
 /// nothing there, so it has no minus.
-Money signedAmount(Transaction entry) =>
-    entry.details is Expense ? -entry.amount : entry.amount;
+Money signed(TransactionDetails details, Money amount) =>
+    details is Expense ? -amount : amount;
+
+Money signedAmount(Transaction entry) => signed(entry.details, entry.amount);
 
 /// Entries under the day they belong to. Only the visible rows are built.
 class const TransactionList({
@@ -110,14 +112,7 @@ class const TransactionRow(final TransactionLine _line, {super.key})
     final (:item, :amount, :note) = _line;
     final entry = item.transaction;
     return ItemRow(
-      leading: switch (item.category) {
-        final look? => CategoryIcon(look),
-        null => CircleAvatar(
-          backgroundColor: context.scheme.surfaceContainerHighest,
-          foregroundColor: context.scheme.onSurface,
-          child: const Icon(Icons.swap_horiz),
-        ),
-      },
+      leading: EntryIcon(item.category),
       title: item.category?.name ?? texts.transfer,
       subtitle: [
         ?note,

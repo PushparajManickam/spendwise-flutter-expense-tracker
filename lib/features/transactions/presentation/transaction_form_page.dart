@@ -1,24 +1,17 @@
-import 'dart:async';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/core/constants/limits.dart';
 import 'package:spendwise/core/errors/failure_text.dart';
 import 'package:spendwise/core/errors/result.dart';
 import 'package:spendwise/core/extensions/build_context.dart';
-import 'package:spendwise/core/helpers/format_date.dart';
-import 'package:spendwise/features/accounts/presentation/widgets/account_field.dart';
-import 'package:spendwise/features/categories/domain/category.dart';
-import 'package:spendwise/features/categories/presentation/widgets/category_field.dart';
 import 'package:spendwise/features/transactions/domain/save_transaction.dart';
 import 'package:spendwise/features/transactions/domain/transaction.dart';
 import 'package:spendwise/features/transactions/domain/transaction_repository.dart';
 import 'package:spendwise/features/transactions/presentation/transaction_form_cubit.dart';
+import 'package:spendwise/features/transactions/presentation/widgets/entry_fields.dart';
 import 'package:spendwise/features/transactions/presentation/widgets/photos_field.dart';
 import 'package:spendwise/shared/forms/draft_cubit.dart';
 import 'package:spendwise/shared/forms/draft_form.dart';
 import 'package:spendwise/shared/forms/fields.dart';
-import 'package:spendwise/shared/models/calendar_date.dart';
 import 'package:spendwise/shared/widgets/show_message.dart';
 
 /// Adds or edits an entry.
@@ -53,20 +46,6 @@ class const TransactionFormPage({super.key}) extends StatelessWidget {
       );
   }
 
-  Future<void> _chooseDate(BuildContext context, CalendarDate date) async {
-    final cubit = context.read<TransactionFormCubit>();
-    final chosen = await showDatePicker(
-      context: context,
-      initialDate: date.asDateTime,
-      currentDate: cubit.today.asDateTime,
-      firstDate: cubit.firstDate.asDateTime,
-      lastDate: cubit.lastDate.asDateTime,
-      initialEntryMode: DatePickerEntryMode.calendarOnly,
-    );
-    if (chosen == null || cubit.isClosed) return;
-    cubit.change(cubit.state.draft!.copyWith(date: CalendarDate.of(chosen)));
-  }
-
   @override
   Widget build(BuildContext context) {
     final texts = context.texts;
@@ -88,96 +67,34 @@ class const TransactionFormPage({super.key}) extends StatelessWidget {
         fields: (context, state) {
           final draft = state.draft!;
           final problems = state.problems;
-          String? when(TransactionProblem problem, String text) =>
-              problems.contains(problem) ? text : null;
-          final isTransfer = draft.type == TransactionType.transfer;
           return [
-            ChoiceField(
-              label: texts.entryType,
-              value: draft.type,
-              options: [
-                (TransactionType.expense, texts.expense),
-                (TransactionType.income, texts.income),
-                (TransactionType.refund, texts.refund),
-                (TransactionType.transfer, texts.transfer),
-              ],
-              onChanged: (type) => cubit.change(draft.copyWith(type: type)),
-            ),
-            AmountField(
-              label: texts.amount,
-              first: state.first!.amountText,
+            EntryFields(
+              draft: draft,
+              first: state.first!,
+              problems: problems,
               autofocus: cubit.isNew,
-              error:
-                  amountError(problems, texts) ??
-                  when(TransactionProblem.amountZero, texts.amountZero),
-              onChanged: (text) =>
-                  cubit.change(cubit.state.draft!.copyWith(amountText: text)),
-            ),
-            if (!isTransfer)
-              CategoryField(
-                // Another list for income.
-                kind: draft.type == TransactionType.income
-                    ? CategoryKind.income
-                    : CategoryKind.expense,
-                selectedId: draft.categoryId,
-                error: when(
-                  TransactionProblem.categoryMissing,
-                  texts.categoryMissing,
+              types: const [
+                TransactionType.expense,
+                TransactionType.income,
+                TransactionType.refund,
+                TransactionType.transfer,
+              ],
+              onChanged: (edit) => cubit.change(edit(cubit.state.draft!)),
+              dates: [
+                DateField(
+                  label: texts.date,
+                  value: draft.date,
+                  today: cubit.today,
+                  last: cubit.lastDate,
+                  error: problems.contains(TransactionProblem.dateInFuture)
+                      ? texts.dateInFuture
+                      : problems.contains(TransactionProblem.dateTooOld)
+                      ? texts.dateTooOld
+                      : null,
+                  onChanged: (date) =>
+                      cubit.change(cubit.state.draft!.copyWith(date: date)),
                 ),
-                onChanged: (id) => cubit.change(
-                  draft.type == TransactionType.income
-                      ? cubit.state.draft!.copyWith(incomeCategoryId: id)
-                      : cubit.state.draft!.copyWith(expenseCategoryId: id),
-                ),
-              ),
-            AccountField(
-              label: isTransfer ? texts.fromAccount : texts.account,
-              selectedId: draft.accountId,
-              error: when(
-                TransactionProblem.accountMissing,
-                texts.accountMissing,
-              ),
-              onChanged: (id) =>
-                  cubit.change(cubit.state.draft!.copyWith(accountId: id)),
-            ),
-            if (isTransfer)
-              AccountField(
-                label: texts.toAccount,
-                selectedId: draft.toAccountId,
-                exceptId: draft.accountId,
-                error:
-                    when(
-                      TransactionProblem.toAccountMissing,
-                      texts.accountMissing,
-                    ) ??
-                    when(TransactionProblem.sameAccount, texts.sameAccount),
-                onChanged: (id) =>
-                    cubit.change(cubit.state.draft!.copyWith(toAccountId: id)),
-              ),
-            PickField(
-              label: texts.date,
-              value: formatDay(draft.date),
-              leading: const Icon(Icons.calendar_today_outlined),
-              error:
-                  when(TransactionProblem.dateInFuture, texts.dateInFuture) ??
-                  when(TransactionProblem.dateTooOld, texts.dateTooOld),
-              onTap: () => unawaited(_chooseDate(context, draft.date)),
-            ),
-            TextFormField(
-              initialValue: state.first!.note,
-              minLines: 1,
-              maxLines: 4,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: texts.note,
-                errorMaxLines: 3,
-                errorText: when(
-                  TransactionProblem.noteTooLong,
-                  texts.noteTooLong(Limits.noteLength),
-                ),
-              ),
-              onChanged: (note) =>
-                  cubit.change(cubit.state.draft!.copyWith(note: note)),
+              ],
             ),
             PhotosField(
               names: draft.photos,

@@ -3,6 +3,8 @@
 abstract final class Routes {
   static const home = '/home';
   static const transactions = '/transactions';
+  static const plan = '/plan';
+  static const recurringPlans = '/plan?show=recurring';
   static const accounts = '/accounts';
   static const settings = '/settings';
   static const categories = '/settings/categories';
@@ -29,6 +31,9 @@ abstract final class Routes {
   static String account(String id) => '/accounts/$id';
   static String editAccount(String id) => '/accounts/$id/edit';
   static String correctBalance(String id) => '/accounts/$id/correct';
+
+  static const newRecurring = '/plan/recurring/new';
+  static String recurring(String id) => '/plan/recurring/$id';
 
   static String newCategory({String? kind}) =>
       _with('/settings/categories/new', {'kind': kind});

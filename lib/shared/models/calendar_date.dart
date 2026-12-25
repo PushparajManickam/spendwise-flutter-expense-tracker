@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:equatable/equatable.dart';
 
 /// A day without a time or a time zone. It is built on UTC, so adding days
@@ -35,6 +37,13 @@ final class CalendarDate extends Equatable implements Comparable<CalendarDate> {
   String get iso => _utc.toIso8601String().substring(0, 10);
 
   CalendarDate addDays(int days) => CalendarDate(year, month, day + days);
+
+  /// The same day in another month, or the last day of a shorter one: one month
+  /// after 31 January is 28 or 29 February.
+  CalendarDate addMonths(int months) {
+    final lastDay = CalendarDate(year, month + months + 1, 0).day;
+    return CalendarDate(year, month + months, min(day, lastDay));
+  }
 
   bool operator <(CalendarDate other) => _utc.isBefore(other._utc);
   bool operator <=(CalendarDate other) => !_utc.isAfter(other._utc);

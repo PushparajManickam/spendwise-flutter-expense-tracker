@@ -68,7 +68,8 @@ void main() {
     );
   });
 
-  test('3. a feature uses only the domain and the widgets of another', () {
+  test('3. a feature uses only the domain, the widgets and the row '
+      'mapper of another', () {
     final feature = RegExp('features/([^/]+)/');
     expect(
       breaking((file, target) {
@@ -78,7 +79,9 @@ void main() {
             to != null &&
             from != to &&
             !target.contains('/$to/domain/') &&
-            !target.contains('/$to/presentation/widgets/');
+            !target.contains('/$to/presentation/widgets/') &&
+            // One class writes the rows of a table, whoever needs it.
+            !(file.contains('/data/') && target.endsWith('_mapper.dart'));
       }),
       isEmpty,
     );
@@ -102,6 +105,8 @@ void main() {
       'image_picker',
       'fl_chart',
       'get_it',
+      'flutter_local_notifications',
+      'timezone',
     ]) {
       final users = {
         for (final (file, target) in imports)

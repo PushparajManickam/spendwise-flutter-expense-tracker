@@ -21,6 +21,7 @@ final class const DriftSettingsRepository(
           theme: ThemeChoice.values.byName(row.theme),
           monthStartDay: row.monthStartDay,
           weekStartDay: row.weekStartDay,
+          reminderMinute: row.reminderMinute,
         ),
       );
 
@@ -33,6 +34,7 @@ final class const DriftSettingsRepository(
             theme: Value(settings.theme.name),
             monthStartDay: Value(settings.monthStartDay),
             weekStartDay: Value(settings.weekStartDay),
+            reminderMinute: Value(settings.reminderMinute),
             updatedAt: Value(_now().millisecondsSinceEpoch),
           ),
         ),
