@@ -72,7 +72,9 @@ CREATE TABLE app_settings (
   theme TEXT NOT NULL DEFAULT 'system' CHECK (theme IN ('system', 'light', 'dark')),
   updated_at INTEGER NOT NULL,
   -- Since version 2. Minutes after midnight.
-  reminder_minute INTEGER NOT NULL DEFAULT 540 CHECK (reminder_minute BETWEEN 0 AND 1439)
+  reminder_minute INTEGER NOT NULL DEFAULT 540 CHECK (reminder_minute BETWEEN 0 AND 1439),
+  -- Since version 3.
+  last_backup_at INTEGER
 ) STRICT AS AppSettingsRow;
 
 -- The only place that says how a transaction changes balances.

@@ -9,7 +9,7 @@ class AppDatabase extends _$AppDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -31,7 +31,13 @@ class AppDatabase extends _$AppDatabase {
         await m.runMigrationSteps(
           from: from,
           to: to,
-          steps: migrationSteps(from1To2: _from1To2),
+          steps: migrationSteps(
+            from1To2: _from1To2,
+            from2To3: (m, schema) => m.addColumn(
+              schema.appSettings,
+              schema.appSettings.lastBackupAt,
+            ),
+          ),
         );
         final broken = await customSelect('PRAGMA foreign_key_check').get();
         if (broken.isNotEmpty) {

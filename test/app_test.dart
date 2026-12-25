@@ -17,6 +17,8 @@ import 'package:spendwise/features/accounts/domain/account.dart';
 import 'package:spendwise/features/budgets/domain/budget.dart';
 import 'package:spendwise/features/goals/domain/goal.dart';
 import 'package:spendwise/features/recurring/domain/recurring.dart';
+import 'package:spendwise/features/security/domain/app_lock.dart';
+import 'package:spendwise/features/security/presentation/app_lock_cubit.dart';
 import 'package:spendwise/features/settings/presentation/settings_cubit.dart';
 import 'package:spendwise/features/transactions/domain/transaction.dart';
 import 'package:spendwise/injection.dart';
@@ -28,7 +30,7 @@ import 'support/app.dart';
 import 'support/database.dart';
 import 'support/entries.dart';
 import 'support/fonts.dart';
-import 'support/photos.dart';
+import 'support/phone.dart';
 import 'support/settings.dart';
 import 'support/show.dart';
 
@@ -54,7 +56,7 @@ void main() {
     await tester.runAsync(
       () => startApp(
         () async => db,
-        () async => FakePhotoStore(),
+        () async => FakePhone().asPhone,
         show: (widget) => app = widget,
         now: testNow,
       ),
@@ -229,7 +231,7 @@ void main() {
       await tester.runAsync(
         () => startApp(
           open,
-          () async => FakePhotoStore(),
+          () async => FakePhone().asPhone,
           show: (app) {
             shown = app;
             starts++;
@@ -261,7 +263,7 @@ void main() {
       Widget? app;
       await startApp(
         () async => AppDatabase(NativeDatabase(file)),
-        () async => FakePhotoStore(),
+        () async => FakePhone().asPhone,
         show: (widget) => app = widget,
       );
       expect(app, isA<StartFailedApp>());
@@ -442,9 +444,22 @@ void main() {
     await tester.pumpWidget(
       provideDependencies(
         GetIt.instance,
-        child: BlocProvider(
-          create: (_) =>
-              SettingsCubit(FakeSettingsRepository(), defaultSettings),
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) =>
+                  SettingsCubit(FakeSettingsRepository(), defaultSettings),
+            ),
+            BlocProvider(
+              create: (context) => AppLockCubit(
+                context.read(),
+                context.read(),
+                context.read(),
+                context.read(),
+                const LockOn(LockRecord(hash: '')),
+              ),
+            ),
+          ],
           child: MaterialApp.router(
             routerConfig: router,
             theme: lightTheme,
@@ -518,6 +533,9 @@ final List<String> _pages = [
   Routes.correctBalance('wallet'),
   Routes.settings,
   Routes.categories,
+  Routes.security,
+  Routes.backup,
+  Routes.import,
   Routes.newCategory(),
   Routes.editCategory('snacks'),
   Routes.account('nowhere'),

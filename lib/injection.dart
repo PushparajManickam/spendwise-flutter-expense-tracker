@@ -1,9 +1,15 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:spendwise/core/database/app_database.dart';
+import 'package:spendwise/core/services/file_dialog.dart';
 import 'package:spendwise/core/services/notifications.dart';
+import 'package:spendwise/core/services/phone.dart';
+import 'package:spendwise/core/services/phone_lock.dart';
 import 'package:spendwise/core/services/photo_store.dart';
+import 'package:spendwise/core/services/screen_privacy.dart';
 import 'package:spendwise/core/utils/clock.dart';
 import 'package:spendwise/core/utils/new_id.dart';
 import 'package:spendwise/features/accounts/data/drift_account_repository.dart';
@@ -11,6 +17,11 @@ import 'package:spendwise/features/accounts/domain/account_repository.dart';
 import 'package:spendwise/features/accounts/domain/archive_account.dart';
 import 'package:spendwise/features/accounts/domain/correct_balance.dart';
 import 'package:spendwise/features/accounts/domain/save_account.dart';
+import 'package:spendwise/features/backup/data/drift_backup_repository.dart';
+import 'package:spendwise/features/backup/data/drift_import_store.dart';
+import 'package:spendwise/features/backup/domain/backup_repository.dart';
+import 'package:spendwise/features/backup/domain/entry_exchange.dart';
+import 'package:spendwise/features/backup/domain/erase_all_data.dart';
 import 'package:spendwise/features/budgets/data/drift_budget_repository.dart';
 import 'package:spendwise/features/budgets/domain/budget_alerts.dart';
 import 'package:spendwise/features/budgets/domain/budget_repository.dart';
@@ -32,6 +43,9 @@ import 'package:spendwise/features/recurring/domain/recurring_repository.dart';
 import 'package:spendwise/features/recurring/domain/save_recurring.dart';
 import 'package:spendwise/features/reports/data/drift_report_repository.dart';
 import 'package:spendwise/features/reports/domain/report.dart';
+import 'package:spendwise/features/security/data/argon_pin_hasher.dart';
+import 'package:spendwise/features/security/data/secure_lock_store.dart';
+import 'package:spendwise/features/security/domain/app_lock.dart';
 import 'package:spendwise/features/settings/data/drift_settings_repository.dart';
 import 'package:spendwise/features/settings/domain/settings_repository.dart';
 import 'package:spendwise/features/transactions/data/drift_transaction_repository.dart';
@@ -42,13 +56,15 @@ import 'package:spendwise/features/transactions/domain/transaction_repository.da
 void configureDependencies(
   GetIt di, {
   required AppDatabase database,
-  required PhotoStore photos,
-  required Notifications notifications,
+  required Phone phone,
   required Clock now,
 }) => di
   ..registerSingleton<AppDatabase>(database, dispose: (db) => db.close())
-  ..registerSingleton<PhotoStore>(photos)
-  ..registerSingleton<Notifications>(notifications)
+  ..registerSingleton<PhotoStore>(phone.photos)
+  ..registerSingleton<Notifications>(phone.notifications)
+  ..registerSingleton<PhoneLock>(phone.lock)
+  ..registerSingleton<ScreenPrivacy>(phone.privacy)
+  ..registerSingleton<FileDialog>(phone.files)
   ..registerSingleton<Clock>(now)
   ..registerLazySingleton<SettingsRepository>(
     () => DriftSettingsRepository(di(), now),
@@ -87,7 +103,30 @@ void configureDependencies(
   ..registerLazySingleton(() => SaveAccount(di(), now, newId))
   ..registerLazySingleton(() => CorrectBalance(di(), di(), now, newId))
   ..registerLazySingleton(() => SaveCategory(di(), now, newId))
-  ..registerLazySingleton(() => SaveTransaction(di(), now, newId));
+  ..registerLazySingleton(() => SaveTransaction(di(), now, newId))
+  ..registerLazySingleton(
+    () => AppLock(
+      SecureLockStore(phone.secureStore, File('${phone.folder.path}/lock')),
+      const ArgonPinHasher(),
+      now,
+    ),
+  )
+  ..registerLazySingleton<BackupRepository>(
+    () => DriftBackupRepository(di(), di(), phone.folder, now),
+  )
+  ..registerLazySingleton(() => EraseAllData(di(), di()))
+  ..registerLazySingleton(
+    () => EntryExchange(
+      di(),
+      di(),
+      di(),
+      DriftImportStore(di(), now),
+      // The backup cleans it up too.
+      Directory('${phone.folder.path}/backup_work'),
+      now,
+      newId,
+    ),
+  );
 
 /// Gives the route table what the pages need. A page itself never asks
 /// `get_it`: its Cubit shows in the constructor what it uses.
@@ -96,7 +135,14 @@ Widget provideDependencies(GetIt di, {required Widget child}) =>
       providers: [
         RepositoryProvider<PhotoStore>.value(value: di()),
         RepositoryProvider<Notifications>.value(value: di()),
+        RepositoryProvider<PhoneLock>.value(value: di()),
+        RepositoryProvider<ScreenPrivacy>.value(value: di()),
+        RepositoryProvider<FileDialog>.value(value: di()),
         RepositoryProvider<Clock>.value(value: di()),
+        RepositoryProvider<AppLock>.value(value: di()),
+        RepositoryProvider<BackupRepository>.value(value: di()),
+        RepositoryProvider<EraseAllData>.value(value: di()),
+        RepositoryProvider<EntryExchange>.value(value: di()),
         RepositoryProvider<SettingsRepository>.value(value: di()),
         RepositoryProvider<CategoryRepository>.value(value: di()),
         RepositoryProvider<TransactionRepository>.value(value: di()),

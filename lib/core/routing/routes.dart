@@ -10,6 +10,9 @@ abstract final class Routes {
   static const accounts = '/accounts';
   static const settings = '/settings';
   static const categories = '/settings/categories';
+  static const security = '/settings/security';
+  static const backup = '/settings/backup';
+  static const import = '/settings/backup/import';
 
   static String newTransaction({String? account}) =>
       _with('/transactions/new', {'account': account});

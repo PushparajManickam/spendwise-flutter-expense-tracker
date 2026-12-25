@@ -3,17 +3,13 @@ import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/bootstrap.dart';
 import 'package:spendwise/core/database/open_database.dart';
-import 'package:spendwise/core/services/phone_photo_store.dart';
+import 'package:spendwise/core/services/open_phone.dart';
 
 /// What both tests do with the real app: the real file, the background isolate
 /// and no network.
 Future<void> start(WidgetTester tester) async {
   late Widget app;
-  await startApp(
-    openDatabase,
-    PhonePhotoStore.open,
-    show: (widget) => app = widget,
-  );
+  await startApp(openDatabase, openPhone, show: (widget) => app = widget);
   await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: app));
   await tester.pumpAndSettle();
 }

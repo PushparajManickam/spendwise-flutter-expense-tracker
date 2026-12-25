@@ -107,6 +107,11 @@ void main() {
       'get_it',
       'flutter_local_notifications',
       'timezone',
+      'archive',
+      'flutter_file_dialog',
+      'flutter_secure_storage',
+      'hashlib',
+      'local_auth',
     ]) {
       final users = {
         for (final (file, target) in imports)

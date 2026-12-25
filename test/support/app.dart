@@ -5,6 +5,7 @@ import 'package:spendwise/bootstrap.dart';
 
 import 'entries.dart';
 import 'notifications.dart';
+import 'phone.dart';
 import 'photos.dart';
 import 'show.dart';
 
@@ -21,8 +22,9 @@ class TestApp {
 
   final WidgetTester tester;
   final data = TestData();
-  final photos = FakePhotoStore();
-  final notifications = FakeNotifications();
+  final phone = FakePhone();
+  FakePhotoStore get photos => phone.photos;
+  FakeNotifications get notifications => phone.notifications;
 
   /// The clock of the phone. A test can move it.
   DateTime time = testNow();
@@ -37,10 +39,9 @@ class TestApp {
       await prepare?.call(data);
       await startApp(
         () async => data.db,
-        () async => photos,
+        () async => phone.asPhone,
         show: (widget) => app = widget,
         now: () => time,
-        notifications: notifications,
       );
     });
     await tester.pumpWidget(app);
@@ -52,9 +53,27 @@ class TestApp {
   Future<void> settle() async {
     for (var i = 0; i < 3; i++) {
       await tester.runAsync(pumpEventQueue);
+      await tester.pump();
+      await _waitForWork();
       await tester.pumpAndSettle();
     }
   }
+
+  /// Work in another isolate needs real time. A bar shows that it goes on.
+  Future<void> _waitForWork() async {
+    final bar = find.byWidgetPredicate(
+      (widget) => widget is ProgressIndicator && widget.value == null,
+    );
+    for (var i = 0; i < 500 && bar.evaluate().isNotEmpty; i++) {
+      await wait();
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+  }
+
+  /// Lets files be written.
+  Future<void> wait() => tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 10)),
+  );
 
   /// Puts the app into the background and back to the front.
   Future<void> leaveAndReturn() async {

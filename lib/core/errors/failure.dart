@@ -20,3 +20,22 @@ final class const StorageFailed() extends Failure;
 
 /// The camera or the gallery did not give a photo.
 final class const PhotoFailed() extends Failure;
+
+enum FileProblem {
+  /// The chosen place could not be read or written.
+  unreachable,
+  notABackup,
+  passwordNeeded,
+  wrongPassword,
+  damaged,
+
+  /// Made by a newer version of the app.
+  tooNew,
+  notATable,
+}
+
+/// A file that the user chose cannot be used. Nothing was changed.
+final class const BadFile(final FileProblem problem) extends Failure;
+
+/// The phone refused to keep the PIN.
+final class const PinNotStored() extends Failure;

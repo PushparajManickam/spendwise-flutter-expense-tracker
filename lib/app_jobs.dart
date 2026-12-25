@@ -18,6 +18,7 @@ import 'package:spendwise/features/recurring/domain/recurring.dart';
 import 'package:spendwise/features/recurring/domain/recurring_repository.dart';
 import 'package:spendwise/features/recurring/presentation/widgets/frequency_name.dart';
 import 'package:spendwise/features/settings/domain/settings_repository.dart';
+import 'package:spendwise/shared/models/calendar_date.dart';
 import 'package:spendwise/shared/widgets/ask_before.dart';
 import 'package:spendwise/shared/widgets/on_resume.dart';
 import 'package:spendwise/shared/widgets/show_message.dart';
@@ -55,6 +56,11 @@ class _AppJobsState extends State<AppJobs> {
         context.read<RecurringRepository>().watchAll().listen((plans) {
           _plans = plans;
           _planReminders();
+          // A backup that was restored can be some days old.
+          final today = CalendarDate.of(_now());
+          if (plans.any((item) => _isDue(item.recurring, today))) {
+            unawaited(_createDue());
+          }
         }),
       )
       ..add(
@@ -163,6 +169,12 @@ class _AppJobsState extends State<AppJobs> {
       ]),
     );
   }
+
+  static bool _isDue(RecurringTransaction plan, CalendarDate today) =>
+      switch (plan.nextDue) {
+        final due? => due <= today,
+        null => false,
+      };
 
   @override
   Widget build(BuildContext context) =>

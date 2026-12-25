@@ -1084,8 +1084,332 @@ i1.GeneratedColumn<int> _column_61(String aliasedName) =>
       false,
       type: i1.DriftSqlType.int,
     );
+
+final class Schema3 extends i0.VersionedSchema {
+  Schema3({required super.database}) : super(version: 3);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    accounts,
+    categories,
+    recurringTransactions,
+    savingsGoals,
+    transactions,
+    accountMovements,
+    budgets,
+    budgetLimits,
+    transactionPhotos,
+    reportEntries,
+    goalContributions,
+    goalMovements,
+    accountsActiveName,
+    categoriesActiveName,
+    transactionsByDate,
+    appSettings,
+    budgetsOneOverall,
+    budgetAlerts,
+    transactionsOncePerDueDate,
+  ];
+  late final Shape0 accounts = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'accounts',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape1 categories = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'categories',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: ['UNIQUE (id, kind)'],
+      columns: [
+        _column_0,
+        _column_8,
+        _column_1,
+        _column_9,
+        _column_10,
+        _column_5,
+        _column_6,
+        _column_7,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape2 recurringTransactions = Shape2(
+    source: i0.VersionedTable(
+      entityName: 'recurring_transactions',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [
+        'CHECK ((type = \'transfer\') = (to_account_id IS NOT NULL))',
+        'CHECK ((type = \'transfer\') = (category_id IS NULL))',
+        'CHECK (to_account_id IS NOT account_id)',
+        'FOREIGN KEY (category_id, category_kind) REFERENCES categories(id, kind) ON DELETE RESTRICT',
+      ],
+      columns: [
+        _column_0,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_18,
+        _column_19,
+        _column_20,
+        _column_21,
+        _column_22,
+        _column_6,
+        _column_7,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 savingsGoals = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'savings_goals',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_23,
+        _column_24,
+        _column_25,
+        _column_5,
+        _column_6,
+        _column_7,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape4 transactions = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'transactions',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [
+        'CHECK ((type = \'transfer\') = (to_account_id IS NOT NULL))',
+        'CHECK ((type = \'transfer\') = (category_id IS NULL))',
+        'CHECK (to_account_id IS NOT account_id)',
+        'FOREIGN KEY (category_id, category_kind) REFERENCES categories(id, kind) ON DELETE RESTRICT',
+      ],
+      columns: [
+        _column_0,
+        _column_26,
+        _column_12,
+        _column_27,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_28,
+        _column_17,
+        _column_6,
+        _column_7,
+        _column_29,
+        _column_30,
+        _column_31,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 accountMovements = Shape5(
+    source: i0.VersionedView(
+      entityName: 'account_movements',
+      createViewStmt: 'CREATE VIEW account_movements AS SELECT id AS transaction_id, account_id, occurred_on, created_at, CASE WHEN type IN (\'income\', \'refund\') THEN amount_minor ELSE -amount_minor END AS delta_minor FROM transactions UNION ALL SELECT id, to_account_id, occurred_on, created_at, amount_minor FROM transactions WHERE to_account_id IS NOT NULL;',
+      columns: [_column_32, _column_33, _column_34, _column_35, _column_36],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape9 budgets = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'budgets',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [
+        'FOREIGN KEY (category_id, category_kind) REFERENCES categories(id, kind) ON DELETE RESTRICT',
+      ],
+      columns: [_column_0, _column_49, _column_50, _column_6, _column_7],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape10 budgetLimits = Shape10(
+    source: i0.VersionedTable(
+      entityName: 'budget_limits',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [
+        'PRIMARY KEY (budget_id, month, only_this_month)',
+        'CHECK (only_this_month = 0 OR limit_minor IS NOT NULL)',
+      ],
+      columns: [_column_51, _column_52, _column_53, _column_54],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 transactionPhotos = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'transaction_photos',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: ['PRIMARY KEY (transaction_id, position)'],
+      columns: [_column_37, _column_38, _column_39],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape7 reportEntries = Shape7(
+    source: i0.VersionedView(
+      entityName: 'report_entries',
+      createViewStmt: 'CREATE VIEW report_entries AS SELECT id AS transaction_id, occurred_on, account_id, category_id, category_kind AS kind, CASE type WHEN \'refund\' THEN -amount_minor ELSE amount_minor END AS amount_minor FROM transactions WHERE type <> \'transfer\';',
+      columns: [
+        _column_32,
+        _column_34,
+        _column_40,
+        _column_41,
+        _column_42,
+        _column_43,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape12 goalContributions = Shape12(
+    source: i0.VersionedTable(
+      entityName: 'goal_contributions',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_56,
+        _column_12,
+        _column_57,
+        _column_6,
+        _column_7,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape13 goalMovements = Shape13(
+    source: i0.VersionedView(
+      entityName: 'goal_movements',
+      createViewStmt: 'CREATE VIEW goal_movements AS SELECT goal_id, id, contributed_on, created_at, amount_minor, 0 AS is_transfer FROM goal_contributions UNION ALL SELECT goal_id, id, occurred_on, created_at, amount_minor, 1 FROM transactions WHERE goal_id IS NOT NULL;',
+      columns: [
+        _column_58,
+        _column_59,
+        _column_60,
+        _column_35,
+        _column_43,
+        _column_61,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index accountsActiveName = i1.Index(
+    'accounts_active_name',
+    'CREATE UNIQUE INDEX accounts_active_name ON accounts (name COLLATE NOCASE) WHERE archived_at IS NULL',
+  );
+  final i1.Index categoriesActiveName = i1.Index(
+    'categories_active_name',
+    'CREATE UNIQUE INDEX categories_active_name ON categories (kind, name COLLATE NOCASE) WHERE archived_at IS NULL',
+  );
+  final i1.Index transactionsByDate = i1.Index(
+    'transactions_by_date',
+    'CREATE INDEX transactions_by_date ON transactions (occurred_on, created_at, id)',
+  );
+  late final Shape14 appSettings = Shape14(
+    source: i0.VersionedTable(
+      entityName: 'app_settings',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: [],
+      columns: [
+        _column_44,
+        _column_45,
+        _column_46,
+        _column_47,
+        _column_7,
+        _column_48,
+        _column_62,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index budgetsOneOverall = i1.Index(
+    'budgets_one_overall',
+    'CREATE UNIQUE INDEX budgets_one_overall ON budgets ((category_id IS NULL)) WHERE category_id IS NULL',
+  );
+  late final Shape11 budgetAlerts = Shape11(
+    source: i0.VersionedTable(
+      entityName: 'budget_alerts',
+      withoutRowId: false,
+      isStrict: true,
+      tableConstraints: ['PRIMARY KEY (budget_id, month, threshold)'],
+      columns: [_column_51, _column_52, _column_55],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index transactionsOncePerDueDate = i1.Index(
+    'transactions_once_per_due_date',
+    'CREATE UNIQUE INDEX transactions_once_per_due_date ON transactions (recurring_id, recurring_due_on) WHERE recurring_id IS NOT NULL',
+  );
+}
+
+class Shape14 extends i0.VersionedTable {
+  Shape14({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get monthStartDay =>
+      columnsByName['month_start_day']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get weekStartDay =>
+      columnsByName['week_start_day']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get theme =>
+      columnsByName['theme']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get updatedAt =>
+      columnsByName['updated_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get reminderMinute =>
+      columnsByName['reminder_minute']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get lastBackupAt =>
+      columnsByName['last_backup_at']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<int> _column_62(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'last_backup_at',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: '',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
+  required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -1094,6 +1418,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from1To2(migrator, schema);
         return 2;
+      case 2:
+        final schema = Schema3(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from2To3(migrator, schema);
+        return 3;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -1102,6 +1431,7 @@ i0.MigrationStepWithVersion migrationSteps({
 
 i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
+  required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
 }) => i0.VersionedSchema.stepByStepHelper(
-  step: migrationSteps(from1To2: from1To2),
+  step: migrationSteps(from1To2: from1To2, from2To3: from2To3),
 );

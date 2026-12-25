@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift/isolate.dart';
@@ -16,6 +17,10 @@ import 'package:spendwise/core/errors/result.dart';
 Future<Result<T>> guard<T>(Future<T> Function() write) async {
   try {
     return Ok(await write());
+  } on FileSystemException catch (error, stack) {
+    final code = error.osError?.errorCode;
+    log('File error $code', stackTrace: stack);
+    return Err(code == 28 ? const StorageFull() : const StorageFailed());
   } on Exception catch (error, stack) {
     final cause = _unwrap(error);
     final code = cause is SqliteException ? cause.extendedResultCode : null;

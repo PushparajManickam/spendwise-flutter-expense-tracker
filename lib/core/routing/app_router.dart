@@ -13,6 +13,10 @@ import 'package:spendwise/features/accounts/presentation/accounts_cubit.dart';
 import 'package:spendwise/features/accounts/presentation/accounts_page.dart';
 import 'package:spendwise/features/accounts/presentation/correct_balance_cubit.dart';
 import 'package:spendwise/features/accounts/presentation/correct_balance_page.dart';
+import 'package:spendwise/features/backup/presentation/backup_cubit.dart';
+import 'package:spendwise/features/backup/presentation/backup_page.dart';
+import 'package:spendwise/features/backup/presentation/import_cubit.dart';
+import 'package:spendwise/features/backup/presentation/import_page.dart';
 import 'package:spendwise/features/budgets/presentation/budget_form_cubit.dart';
 import 'package:spendwise/features/budgets/presentation/budget_form_page.dart';
 import 'package:spendwise/features/budgets/presentation/budget_history_cubit.dart';
@@ -41,6 +45,8 @@ import 'package:spendwise/features/recurring/presentation/recurring_form_page.da
 import 'package:spendwise/features/recurring/presentation/widgets/recurring_view.dart';
 import 'package:spendwise/features/reports/presentation/reports_cubit.dart';
 import 'package:spendwise/features/reports/presentation/reports_page.dart';
+import 'package:spendwise/features/security/presentation/app_lock_cubit.dart';
+import 'package:spendwise/features/security/presentation/security_page.dart';
 import 'package:spendwise/features/settings/presentation/settings_page.dart';
 import 'package:spendwise/features/transactions/domain/transaction_repository.dart';
 import 'package:spendwise/features/transactions/presentation/transaction_form_cubit.dart';
@@ -192,13 +198,32 @@ GoRouter createRouter({String start = Routes.home}) => GoRouter(
     _recurringForm('/plan/recurring/:id'),
     GoRoute(
       path: Routes.settings,
-      builder: (context, _) => SettingsPage(today: () => _today(context)),
+      builder: (context, _) => SettingsPage(
+        today: () => _today(context),
+        onErased: context.read<AppLockCubit>().refresh,
+      ),
     ),
     GoRoute(
       path: Routes.categories,
       builder: (context, _) => BlocProvider(
         create: (_) => CategoriesCubit(context.read()),
         child: const CategoriesPage(),
+      ),
+    ),
+    GoRoute(path: Routes.security, builder: (_, _) => const SecurityPage()),
+    GoRoute(
+      path: Routes.backup,
+      builder: (context, _) => BlocProvider(
+        create: (_) =>
+            BackupCubit(context.read(), context.read(), context.read()),
+        child: BackupPage(today: () => _today(context)),
+      ),
+    ),
+    GoRoute(
+      path: Routes.import,
+      builder: (context, _) => BlocProvider(
+        create: (_) => ImportCubit(context.read(), context.read()),
+        child: const ImportPage(),
       ),
     ),
     _categoryForm('/settings/categories/new'),

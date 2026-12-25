@@ -12,6 +12,9 @@ Future<bool> askBefore(
   required String text,
   required String action,
   bool isDanger = true,
+
+  /// A better idea, offered beside the action. It counts as no.
+  (String, VoidCallback)? instead,
 }) async {
   final answer = await showDialog<bool>(
     context: context,
@@ -24,6 +27,14 @@ Future<bool> askBefore(
           onPressed: () => Navigator.pop(context, false),
           child: Text(context.texts.cancel),
         ),
+        if (instead case (final label, final onTap)?)
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context, false);
+              onTap();
+            },
+            child: Text(label),
+          ),
         FilledButton(
           style: isDanger
               ? FilledButton.styleFrom(

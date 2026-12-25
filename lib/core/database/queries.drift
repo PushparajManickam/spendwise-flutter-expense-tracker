@@ -125,3 +125,7 @@ totalsByAccount(:from AS TEXT, :until AS TEXT):
    WHERE e.occurred_on >= :from AND e.occurred_on < :until
    GROUP BY a.id
    ORDER BY a.name COLLATE NOCASE;
+
+-- What a backup and the phone contain, for a comparison.
+entrySummary: SELECT COUNT(*) AS entries, MIN(occurred_on) AS first_day,
+  MAX(occurred_on) AS last_day FROM transactions;

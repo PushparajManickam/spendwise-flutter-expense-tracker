@@ -9,6 +9,8 @@ import 'package:sqlite3/sqlite3.dart' as raw;
 
 import 'generated/schema.dart';
 
+final int _newest = GeneratedHelper.versions.last;
+
 const _rows = [
   '''
 INSERT INTO app_settings (id, month_start_day, theme, updated_at)
@@ -32,18 +34,22 @@ void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final verifier = SchemaVerifier(GeneratedHelper());
 
-  test('1 to 2: the structure is the one of a new database', () async {
-    final db = AppDatabase(await verifier.startAt(1));
-    addTearDown(db.close);
-    await verifier.migrateAndValidate(db, 2);
-  });
+  // Every old version goes to the newest one, whatever that is.
+  for (final from in GeneratedHelper.versions.where((v) => v < _newest)) {
+    test('$from to $_newest: the structure is the one of a new '
+        'database', () async {
+      final db = AppDatabase(await verifier.startAt(from));
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, _newest);
+    });
+  }
 
-  test('1 to 2: every row and every balance is still right', () async {
+  test('1 to $_newest: every row and every balance is still right', () async {
     final schema = await verifier.schemaAt(1);
     _rows.forEach(schema.rawDatabase.execute);
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
-    await verifier.migrateAndValidate(db, 2);
+    await verifier.migrateAndValidate(db, _newest);
 
     expect(
       {
@@ -54,8 +60,13 @@ void main() {
     );
     final settings = await db.select(db.appSettings).getSingle();
     expect(
-      (settings.monthStartDay, settings.theme, settings.reminderMinute),
-      (25, 'dark', 540),
+      (
+        settings.monthStartDay,
+        settings.theme,
+        settings.reminderMinute,
+        settings.lastBackupAt,
+      ),
+      (25, 'dark', 540, null),
     );
     final entry = await (db.select(
       db.transactions,
@@ -125,23 +136,23 @@ void main() {
 
     test('the old database is copied first, and only once', () async {
       await writeOld();
-      copyBeforeMigration(path, 2);
+      copyBeforeMigration(path, _newest);
       expect(look('$path.v1'), look(path));
       expect(File('$path.v1.part').existsSync(), isFalse);
 
       final db = AppDatabase(openFile(File(path)));
       expect(await db.select(db.transactions).get(), hasLength(2));
       await db.close();
-      expect(look(path).$1, 2);
-      copyBeforeMigration(path, 2);
-      expect(File('$path.v2').existsSync(), isFalse);
+      expect(look(path).$1, _newest);
+      copyBeforeMigration(path, _newest);
+      expect(File('$path.v$_newest').existsSync(), isFalse);
       expect(look('$path.v1').$1, 1);
     });
 
     test('without an old database there is no copy', () {
-      copyBeforeMigration(path, 2);
+      copyBeforeMigration(path, _newest);
       File(path).createSync();
-      copyBeforeMigration(path, 2);
+      copyBeforeMigration(path, _newest);
       expect(folder.listSync(), hasLength(1));
     });
   });

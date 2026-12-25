@@ -3,6 +3,7 @@ import 'package:spendwise/core/database/app_database.dart';
 import 'package:spendwise/core/database/guard.dart';
 import 'package:spendwise/core/errors/result.dart';
 import 'package:spendwise/core/utils/clock.dart';
+import 'package:spendwise/features/categories/data/category_mapper.dart';
 import 'package:spendwise/features/categories/domain/category.dart';
 import 'package:spendwise/features/categories/domain/category_repository.dart';
 import 'package:spendwise/shared/models/calendar_date.dart';
@@ -20,10 +21,11 @@ final class const DriftCategoryRepository(
       ]);
 
   @override
-  Stream<List<Category>> watchAll() => _all.map(_toEntity).watch();
+  Stream<List<Category>> watchAll() =>
+      _all.map((row) => row.toEntity()).watch();
 
   @override
-  Future<List<Category>> all() => _all.map(_toEntity).get();
+  Future<List<Category>> all() => _all.map((row) => row.toEntity()).get();
 
   @override
   Future<bool> isUsed(String id) => _db.categoryIsUsed(id).getSingle();
@@ -43,20 +45,8 @@ final class const DriftCategoryRepository(
 
   @override
   Future<Result<void>> save(Category category) => guard(
-    () => _db
-        .into(_db.categories)
-        .insertOnConflictUpdate(
-          CategoriesCompanion.insert(
-            id: category.id,
-            kind: category.kind.name,
-            name: category.name,
-            icon: category.icon,
-            color: category.color,
-            archivedAt: Value(category.archivedAt?.millisecondsSinceEpoch),
-            createdAt: category.createdAt.millisecondsSinceEpoch,
-            updatedAt: _now().millisecondsSinceEpoch,
-          ),
-        ),
+    () =>
+        _db.into(_db.categories).insertOnConflictUpdate(category.toRow(_now())),
   );
 
   @override
@@ -64,17 +54,3 @@ final class const DriftCategoryRepository(
     () => (_db.delete(_db.categories)..where((c) => c.id.equals(id))).go(),
   );
 }
-
-Category _toEntity(CategoryRow row) => Category(
-  id: row.id,
-  // The table accepts only the names of this enum.
-  kind: CategoryKind.values.byName(row.kind),
-  name: row.name,
-  icon: row.icon,
-  color: row.color,
-  createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt, isUtc: true),
-  archivedAt: switch (row.archivedAt) {
-    final at? => DateTime.fromMillisecondsSinceEpoch(at, isUtc: true),
-    null => null,
-  },
-);

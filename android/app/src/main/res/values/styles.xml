@@ -2,12 +2,12 @@
 <resources>
     <!-- Shown until Flutter draws its first picture. The page colour of the app,
          so that nothing flashes. -->
-    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+    <style name="LaunchTheme" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:windowBackground">@color/page</item>
     </style>
     <!-- Behind the Flutter view while the app runs, for example when the phone
          is turned. -->
-    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
+    <style name="NormalTheme" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:windowBackground">@color/page</item>
     </style>
 </resources>

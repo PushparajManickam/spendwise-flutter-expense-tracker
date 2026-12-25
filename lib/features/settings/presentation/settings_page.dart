@@ -3,11 +3,14 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/core/constants/app_version.dart';
 import 'package:spendwise/core/errors/failure_text.dart';
+import 'package:spendwise/core/errors/result.dart';
 import 'package:spendwise/core/extensions/build_context.dart';
 import 'package:spendwise/core/helpers/format_date.dart';
 import 'package:spendwise/core/routing/routes.dart';
 import 'package:spendwise/core/theme/app_sizes.dart';
+import 'package:spendwise/features/backup/domain/erase_all_data.dart';
 import 'package:spendwise/features/settings/domain/app_settings.dart';
 import 'package:spendwise/features/settings/presentation/settings_cubit.dart';
 import 'package:spendwise/shared/models/calendar_date.dart';
@@ -21,6 +24,9 @@ import 'package:spendwise/shared/widgets/show_message.dart';
 class const SettingsPage({
   /// The day on the clock.
   required final CalendarDate Function() today,
+
+  /// After all data is gone.
+  required final Future<void> Function() onErased,
   super.key,
 }) extends StatelessWidget {
   /// Explains the change first, because it regroups every month.
@@ -97,6 +103,30 @@ class const SettingsPage({
     );
   }
 
+  Future<void> _erase(BuildContext context) async {
+    final texts = context.texts;
+    final erase = context.read<EraseAllData>();
+    final router = GoRouter.of(context);
+    final yes = await askBefore(
+      context,
+      title: texts.eraseTitle,
+      text: texts.eraseText,
+      action: texts.eraseAction,
+      instead: (
+        texts.saveBackupFirst,
+        () => unawaited(router.push(Routes.backup)),
+      ),
+    );
+    if (!yes) return;
+    final result = await erase();
+    await onErased();
+    if (!context.mounted) return;
+    showMessage(context, switch (result) {
+      Ok() => texts.erased,
+      Err(:final failure) => failureText(failure, texts),
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final texts = context.texts;
@@ -164,6 +194,38 @@ class const SettingsPage({
                     _timeOf(state.settings.reminderMinute).format(context),
                   ),
                   onTap: () => _chooseReminderTime(context, state.settings),
+                ),
+                const Divider(),
+                ItemRow(
+                  leading: const Icon(Icons.lock_outline),
+                  title: texts.securityTitle,
+                  subtitle: texts.securityHint,
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => unawaited(context.push(Routes.security)),
+                ),
+                ItemRow(
+                  leading: const Icon(Icons.save_outlined),
+                  title: texts.backupTitle,
+                  subtitle: texts.backupHint,
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => unawaited(context.push(Routes.backup)),
+                ),
+                ItemRow(
+                  leading: const Icon(Icons.delete_forever_outlined),
+                  title: texts.eraseData,
+                  subtitle: texts.eraseHint,
+                  onTap: () => _erase(context),
+                ),
+                const Divider(),
+                ItemRow(
+                  leading: const Icon(Icons.info_outline),
+                  title: texts.aboutTitle,
+                  subtitle: texts.aboutHint,
+                  onTap: () => showAboutDialog(
+                    context: context,
+                    applicationName: texts.appName,
+                    applicationVersion: appVersion,
+                  ),
                 ),
               ],
             ),

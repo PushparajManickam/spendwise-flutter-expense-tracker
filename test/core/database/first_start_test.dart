@@ -155,7 +155,7 @@ void main() {
       expect(await read(db, 'journal_mode'), 'wal');
       expect(await read(db, 'synchronous'), 2, reason: '2 means FULL');
       expect(await read(db, 'busy_timeout'), 5000);
-      expect(await read(db, 'user_version'), 2);
+      expect(await read(db, 'user_version'), db.schemaVersion);
       await db.close();
     }
   });

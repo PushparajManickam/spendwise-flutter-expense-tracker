@@ -11,4 +11,14 @@ String failureText(Failure failure, AppLocalizations texts) =>
       StorageFull() => texts.failureStorageFull,
       StorageFailed() => texts.failureStorageFailed,
       PhotoFailed() => texts.failurePhoto,
+      PinNotStored() => texts.failurePinNotStored,
+      BadFile(:final problem) => switch (problem) {
+        FileProblem.unreachable => texts.fileUnreachable,
+        FileProblem.notABackup => texts.fileNotABackup,
+        FileProblem.passwordNeeded => texts.filePasswordNeeded,
+        FileProblem.wrongPassword => texts.fileWrongPassword,
+        FileProblem.damaged => texts.fileDamaged,
+        FileProblem.tooNew => texts.fileTooNew,
+        FileProblem.notATable => texts.fileNotATable,
+      },
     };
