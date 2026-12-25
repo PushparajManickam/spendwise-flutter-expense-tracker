@@ -88,7 +88,7 @@ More decisions with their price are in the [architecture](architecture/architect
 | Review of the code | Done for calculations, database, backup, app lock, forms and notifications. The other pages were reviewed in their own milestone | |
 | README, roadmap, new pictures | Done | [README](../README.md) |
 | Guide for contributions, MIT licence | Done | [Guide](../CONTRIBUTING.md), [licence](../LICENSE) |
-| Repository | Every milestone was pushed to `main`. The tag `v0.1.0` marks this version | |
+| Repository | Every milestone was pushed to `main`. The tag `v0.1.0` is still to be set by the owner, because the cloud environment may not push tags | |
 | Fix what appears on a phone | **Open.** No result known (issue 7) | |
 
 The review found two mistakes. Both are fixed and have a test that failed before:
