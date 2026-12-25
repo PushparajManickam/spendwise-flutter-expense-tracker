@@ -18,6 +18,8 @@ final class YearMonth extends Equatable {
   int get year => _first.year;
   int get month => _first.month;
 
+  bool operator <(YearMonth other) => _first < other._first;
+
   YearMonth addMonths(int months) => YearMonth(year, month + months);
 
   DateRange range({required int startDay}) => (

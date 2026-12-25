@@ -1,0 +1,66 @@
+import 'tables.drift';
+
+accountBalances:
+  SELECT a.**, a.opening_balance_minor + COALESCE(m.delta_minor, 0) AS balance_minor
+    FROM accounts a
+    LEFT JOIN (SELECT account_id, SUM(delta_minor) AS delta_minor
+                 FROM account_movements GROUP BY account_id) m ON m.account_id = a.id
+   ORDER BY a.name COLLATE NOCASE, a.created_at;
+
+accountIsUsed(:id AS TEXT):
+  SELECT EXISTS (SELECT 1 FROM account_movements WHERE account_id = :id);
+
+categoryIsUsed(:id AS TEXT):
+  SELECT EXISTS (SELECT 1 FROM transactions WHERE category_id = :id);
+
+-- The newest entry that somebody typed for an account that is still in use.
+lastUsedAccount:
+  SELECT a.id FROM transactions t JOIN accounts a ON a.id = t.account_id
+   WHERE a.archived_at IS NULL
+   ORDER BY t.created_at DESC LIMIT 1;
+
+transactionItems:
+  SELECT t.**, a.name AS account_name, b.name AS to_account_name,
+         c.name AS category_name, c.icon AS category_icon, c.color AS category_color,
+         (SELECT COUNT(*) FROM transaction_photos p WHERE p.transaction_id = t.id) AS photo_count
+    FROM transactions t
+    JOIN accounts a ON a.id = t.account_id
+    LEFT JOIN accounts b ON b.id = t.to_account_id
+    LEFT JOIN categories c ON c.id = t.category_id
+   WHERE $filter
+   ORDER BY t.occurred_on DESC, t.created_at DESC, t.id DESC
+   LIMIT :limit;
+
+accountHistory(:account AS TEXT):
+  SELECT t.**, m.delta_minor, m.balance_minor,
+         a.name AS account_name, b.name AS to_account_name,
+         c.name AS category_name, c.icon AS category_icon, c.color AS category_color,
+         (SELECT COUNT(*) FROM transaction_photos p WHERE p.transaction_id = t.id) AS photo_count
+    FROM (SELECT v.transaction_id, v.delta_minor,
+                 x.opening_balance_minor
+                   + SUM(v.delta_minor) OVER (ORDER BY v.occurred_on, v.created_at, v.transaction_id)
+                   AS balance_minor
+            FROM account_movements v JOIN accounts x ON x.id = v.account_id
+           WHERE v.account_id = :account
+           ORDER BY v.occurred_on DESC, v.created_at DESC, v.transaction_id DESC
+           LIMIT :limit) m
+    JOIN transactions t ON t.id = m.transaction_id
+    JOIN accounts a ON a.id = t.account_id
+    LEFT JOIN accounts b ON b.id = t.to_account_id
+    LEFT JOIN categories c ON c.id = t.category_id
+   ORDER BY t.occurred_on DESC, t.created_at DESC, t.id DESC;
+
+totalsByCategory(:from AS TEXT, :until AS TEXT):
+  SELECT category_id, kind, SUM(amount_minor) AS total_minor
+    FROM report_entries
+   WHERE occurred_on >= :from AND occurred_on < :until
+   GROUP BY category_id, kind;
+
+spendingByDay(:from AS TEXT, :until AS TEXT):
+  SELECT occurred_on, SUM(amount_minor) AS total_minor
+    FROM report_entries
+   WHERE kind = 'expense' AND occurred_on >= :from AND occurred_on < :until
+   GROUP BY occurred_on;
+
+firstEntryDate:
+  SELECT MIN(occurred_on) FROM transactions;

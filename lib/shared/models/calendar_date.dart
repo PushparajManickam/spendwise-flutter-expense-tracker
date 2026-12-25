@@ -18,6 +18,9 @@ final class CalendarDate extends Equatable implements Comparable<CalendarDate> {
   int get year => _utc.year;
   int get month => _utc.month;
   int get day => _utc.day;
+
+  /// 1 is Monday and 7 is Sunday.
+  int get weekday => _utc.weekday;
   String get iso => _utc.toIso8601String().substring(0, 10);
 
   CalendarDate addDays(int days) => CalendarDate(year, month, day + days);

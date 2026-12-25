@@ -1,0 +1,156 @@
+import 'package:equatable/equatable.dart';
+import 'package:spendwise/core/constants/limits.dart';
+import 'package:spendwise/core/errors/failure.dart';
+import 'package:spendwise/core/errors/result.dart';
+import 'package:spendwise/core/utils/clock.dart';
+import 'package:spendwise/features/transactions/domain/transaction.dart';
+import 'package:spendwise/features/transactions/domain/transaction_repository.dart';
+import 'package:spendwise/shared/models/calendar_date.dart';
+import 'package:spendwise/shared/models/money.dart';
+import 'package:spendwise/shared/models/typed_text.dart';
+
+enum TransactionProblem {
+  amountZero,
+  accountMissing,
+  toAccountMissing,
+  categoryMissing,
+  sameAccount,
+  dateInFuture,
+  dateTooOld,
+  noteTooLong,
+}
+
+/// What the form holds. It may be incomplete or wrong.
+///
+/// It remembers the category for each kind and the second account, so a tap on
+/// the wrong type loses nothing.
+final class const TransactionDraft({
+  required final CalendarDate date,
+  final TransactionType type = TransactionType.expense,
+  final String amountText = '',
+  final String? accountId,
+  final String? toAccountId,
+  final String? incomeCategoryId,
+  final String? expenseCategoryId,
+  final String note = '',
+  final List<String> photos = const [],
+}) extends Equatable {
+  factory of(Transaction entry) => TransactionDraft(
+    date: entry.date,
+    type: entry.details.type,
+    amountText: entry.amount.asInput,
+    accountId: entry.accountId,
+    toAccountId: switch (entry.details) {
+      Transfer(:final toAccountId) => toAccountId,
+      _ => null,
+    },
+    incomeCategoryId: switch (entry.details) {
+      Income(:final categoryId) => categoryId,
+      _ => null,
+    },
+    expenseCategoryId: switch (entry.details) {
+      Expense(:final categoryId) || Refund(:final categoryId) => categoryId,
+      _ => null,
+    },
+    note: entry.note,
+    photos: entry.photos,
+  );
+
+  /// The category for the chosen type. A transfer has none.
+  String? get categoryId => switch (type) {
+    TransactionType.income => incomeCategoryId,
+    TransactionType.expense || TransactionType.refund => expenseCategoryId,
+    TransactionType.transfer => null,
+  };
+
+  TransactionDraft copyWith({
+    CalendarDate? date,
+    TransactionType? type,
+    String? amountText,
+    String? accountId,
+    String? toAccountId,
+    String? incomeCategoryId,
+    String? expenseCategoryId,
+    String? note,
+    List<String>? photos,
+  }) => TransactionDraft(
+    date: date ?? this.date,
+    type: type ?? this.type,
+    amountText: amountText ?? this.amountText,
+    accountId: accountId ?? this.accountId,
+    toAccountId: toAccountId ?? this.toAccountId,
+    incomeCategoryId: incomeCategoryId ?? this.incomeCategoryId,
+    expenseCategoryId: expenseCategoryId ?? this.expenseCategoryId,
+    note: note ?? this.note,
+    photos: photos ?? this.photos,
+  );
+
+  @override
+  List<Object?> get props => [
+    date,
+    type,
+    amountText,
+    accountId,
+    toAccountId,
+    incomeCategoryId,
+    expenseCategoryId,
+    note,
+    photos,
+  ];
+}
+
+/// Checks a draft and stores it. The rules of a valid entry live here.
+final class const SaveTransaction(
+  final TransactionRepository _repository,
+  final Clock _now,
+  final String Function() _newId,
+) {
+  /// [original] is the stored version when an entry is edited.
+  Future<Result<void>> call(
+    TransactionDraft draft, {
+    Transaction? original,
+  }) async {
+    final (:money, :problem) = readAmount(draft.amountText);
+    final isTransfer = draft.type == TransactionType.transfer;
+    final today = CalendarDate.of(_now());
+    final note = draft.note.trim();
+    final problems = <Enum>{
+      ?problem,
+      if (money == Money.zero) TransactionProblem.amountZero,
+      if (draft.accountId == null) TransactionProblem.accountMissing,
+      if (isTransfer && draft.toAccountId == null)
+        TransactionProblem.toAccountMissing,
+      if (!isTransfer && draft.categoryId == null)
+        TransactionProblem.categoryMissing,
+      if (isTransfer &&
+          draft.accountId != null &&
+          draft.accountId == draft.toAccountId)
+        TransactionProblem.sameAccount,
+      // An old entry may keep a date that a wrong clock put in the future.
+      if (today < draft.date && draft.date != original?.date)
+        TransactionProblem.dateInFuture,
+      if (draft.date < CalendarDate.parse(Limits.firstDate))
+        TransactionProblem.dateTooOld,
+      if (note.runes.length > Limits.noteLength) TransactionProblem.noteTooLong,
+    };
+    if (problems.isNotEmpty) return Err(InvalidInput(problems));
+
+    return await _repository.save(
+      Transaction(
+        id: original?.id ?? _newId(),
+        createdAt: original?.createdAt ?? _now(),
+        amount: money!,
+        date: draft.date,
+        accountId: draft.accountId!,
+        note: note,
+        photos: draft.photos,
+        details: switch (draft.type) {
+          TransactionType.income => Income(draft.categoryId!),
+          TransactionType.expense => Expense(draft.categoryId!),
+          TransactionType.refund => Refund(draft.categoryId!),
+          TransactionType.transfer => Transfer(draft.toAccountId!),
+        },
+      ),
+    );
+  }
+}

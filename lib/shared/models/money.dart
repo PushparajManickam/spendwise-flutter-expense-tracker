@@ -19,6 +19,13 @@ final class const Money(final int paise)
     return Money(rupees * 100 + paise);
   }
 
+  /// The form that [tryParse] reads, without the sign: "1250.50".
+  String get asInput {
+    final amount = paise.abs();
+    final rest = amount % 100;
+    return '${amount ~/ 100}${rest == 0 ? '' : '.${'$rest'.padLeft(2, '0')}'}';
+  }
+
   bool get isNegative => paise < 0;
 
   Money operator +(Money other) => Money(paise + other.paise);

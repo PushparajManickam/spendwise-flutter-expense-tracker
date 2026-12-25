@@ -1,12 +1,9 @@
 import 'dart:ui';
 
+import 'package:spendwise/core/constants/built_in_categories.dart';
 import 'package:spendwise/core/database/app_database.dart';
 import 'package:spendwise/core/utils/new_id.dart';
 import 'package:spendwise/l10n/app_localizations.dart';
-
-/// The two categories that belong to the app. Their ids never change.
-const correctionIncomeId = 'balance-correction-income';
-const correctionExpenseId = 'balance-correction-expense';
 
 /// What a new user starts with: the settings, one account and some categories.
 Future<void> addFirstData(AppDatabase db) async {

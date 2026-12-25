@@ -3,7 +3,7 @@ import 'package:spendwise/core/database/first_data.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(include: {'tables.drift'})
+@DriftDatabase(include: {'tables.drift', 'queries.drift'})
 class AppDatabase extends _$AppDatabase {
   new(super.e);
 
@@ -23,4 +23,15 @@ class AppDatabase extends _$AppDatabase {
     }),
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
+
+  /// Reads several queries as one moment in time, and again after every change
+  /// of [tables]. With one stream for each query, a balance could already
+  /// include an entry that the spending beside it still misses.
+  Stream<T> watchTogether<T>(
+    Set<ResultSetImplementation<dynamic, dynamic>> tables,
+    Future<T> Function() read,
+  ) => customSelect(
+    'SELECT 1',
+    readsFrom: tables,
+  ).watch().asyncMap((_) => transaction(read));
 }

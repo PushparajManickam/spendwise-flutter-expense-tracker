@@ -27,6 +27,7 @@
   "startFailedTitle": "Your data could not be opened",
   "startFailedText": "Nothing was deleted or changed. Check that your phone has free space, then try again.",
 
+  "failureInvalidInput": "Check the marked fields.",
   "failureAlreadyExists": "This name is already used.",
   "failureStillInUse": "This is still in use.",
   "failureStorageFull": "Your phone has no space left. Nothing was changed.",

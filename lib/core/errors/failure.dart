@@ -2,6 +2,10 @@
 /// something about. It says what happened. The screen chooses the words.
 sealed class const Failure();
 
+/// The form has to be corrected first. Every [problems] entry belongs to a
+/// field.
+final class const InvalidInput(final Set<Enum> problems) extends Failure;
+
 /// The name is taken.
 final class const AlreadyExists() extends Failure;
 

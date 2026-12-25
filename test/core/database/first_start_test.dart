@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/core/constants/built_in_categories.dart';
 import 'package:spendwise/core/database/app_database.dart';
-import 'package:spendwise/core/database/first_data.dart';
 import 'package:spendwise/core/database/open_database.dart';
 
 import '../../support/database.dart';

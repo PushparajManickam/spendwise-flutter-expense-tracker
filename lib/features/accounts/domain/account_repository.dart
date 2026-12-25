@@ -1,0 +1,19 @@
+import 'package:spendwise/core/errors/result.dart';
+import 'package:spendwise/features/accounts/domain/account.dart';
+
+abstract interface class AccountRepository {
+  /// All accounts sorted by name, archived ones too, and again after every
+  /// change.
+  Stream<List<AccountBalance>> watchBalances();
+
+  /// The same, once.
+  Future<List<AccountBalance>> balances();
+
+  /// Whether an entry uses it. Then it can only be archived.
+  Future<bool> isUsed(String id);
+
+  /// Adds it, or replaces the one with the same id.
+  Future<Result<void>> save(Account account);
+
+  Future<Result<void>> delete(String id);
+}

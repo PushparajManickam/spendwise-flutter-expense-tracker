@@ -2,12 +2,12 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:spendwise/core/database/app_database.dart';
+import 'package:spendwise/core/services/app_folder.dart';
 
 /// Opens the database in the private folder of the app.
 Future<AppDatabase> openDatabase() async {
-  final folder = await getApplicationSupportDirectory();
+  final folder = await appFolder();
   return AppDatabase(openFile(File('${folder.path}/spendwise.sqlite')));
 }
 
