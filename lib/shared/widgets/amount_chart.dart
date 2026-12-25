@@ -112,7 +112,7 @@ class _AmountChartState extends State<AmountChart>
 class const _Legend(final List<ChartSeries> _series) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: AppSizes.medium),
+    padding: const EdgeInsets.all(AppSizes.medium),
     child: Wrap(
       spacing: AppSizes.medium,
       children: [
