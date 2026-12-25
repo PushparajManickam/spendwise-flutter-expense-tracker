@@ -73,11 +73,12 @@ SELECT 'speed' || i, 'expense', 100 + i,
       amountOn<TransactionsPage>(),
     );
     // It waits 300 ms by itself, until the typing stops.
-    await measure(
-      'search',
-      () => tester.enterText(find.byType(TextField).first, 'Entry 9876'),
-      find.textContaining('₹99.76'),
-    );
+    await measure('search', () async {
+      // `enterText` does nothing in a profile build.
+      final field = tester.widget<TextField>(find.byType(TextField).first);
+      field.controller!.text = 'Entry 9876';
+      field.onChanged!('Entry 9876');
+    }, find.textContaining('₹99.76'));
     await measure(
       'reports',
       () => tester.tap(find.text('Reports').last),

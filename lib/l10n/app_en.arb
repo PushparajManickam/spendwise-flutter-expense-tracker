@@ -22,7 +22,7 @@
   "goHome": "Go to Home",
 
   "startFailedTitle": "Your data could not be opened",
-  "startFailedText": "Nothing was deleted or changed. Check that your phone has free space, then try again.",
+  "startFailedText": "Nothing was deleted or changed. Check that your phone has free space, then try again. If that does not help and you have a backup, install SpendWise again and restore the backup. Installing again deletes the data on this phone.",
 
   "failureInvalidInput": "Check the marked fields.",
   "failureAlreadyExists": "This name is already used.",
