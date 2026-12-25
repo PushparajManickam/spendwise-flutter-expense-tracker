@@ -171,6 +171,28 @@ void main() {
     expect(balances.values, contains(-700));
   });
 
+  testWidgets('J2, J3: a database that cannot be read is explained', (
+    tester,
+  ) async {
+    final app = await open(tester, Routes.backup);
+    await app.read(
+      () => app.data.db.customStatement('DROP TABLE transaction_photos'),
+    );
+    await app.tapText('Export transactions');
+    await app.tapText('All transactions');
+    await work(app);
+    expect(find.textContaining('could not be saved'), findsOneWidget);
+
+    giveBack(app, utf8.encode('date'));
+    await app.tapText('Import transactions');
+    await app.tapText('Choose file');
+    await work(app);
+    // The page is ready again, and the copy of the file is gone.
+    expect(find.text('Choose file'), findsOneWidget);
+    expect(find.textContaining('could not be saved'), findsWidgets);
+    expect(app.phone.files.next!.existsSync(), isFalse);
+  });
+
   testWidgets('S5: erase asks, and offers a backup', (tester) async {
     final app = await open(tester, Routes.settings);
     await app.tapText('Erase all data');

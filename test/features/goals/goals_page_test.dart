@@ -52,6 +52,33 @@ void main() {
     expect(find.text('Completed, 100% of ₹100.00'), findsOneWidget);
   });
 
+  testWidgets('H2: a higher target opens a completed goal again', (
+    tester,
+  ) async {
+    final app = TestApp(tester);
+    await app.start(
+      prepare: (data) async {
+        await withGoal(data);
+        ok(
+          await data.goals.saveContribution(
+            GoalContribution(
+              id: 'c',
+              goalId: 'trip',
+              amount: const Money(10000),
+              date: testToday,
+              createdAt: testNow(),
+            ),
+          ),
+        );
+      },
+      page: Routes.editGoal('trip'),
+    );
+    await app.type('Target amount', '250');
+    await app.tapText('Save');
+    await app.go(Routes.goal('trip'));
+    expect(find.text('₹150.00 left, 40% of ₹250.00'), findsOneWidget);
+  });
+
   testWidgets('H4: a contribution into an account is a transfer', (
     tester,
   ) async {

@@ -142,7 +142,16 @@ abstract class DraftCubit<D extends Object> extends Cubit<DraftState<D>> {
   }) async {
     if (state.status != DraftStatus.editing) return; // A second tap.
     emit(state._next(DraftStatus.saving));
-    final result = await change();
+    Result<void> result;
+    try {
+      result = await change();
+    } on Object catch (error, stack) {
+      // A bug, or a damaged file. Without this, "Save" would never come back.
+      FlutterError.reportError(
+        FlutterErrorDetails(exception: error, stack: stack),
+      );
+      result = const Err(StorageFailed());
+    }
     if (isClosed) return;
     emit(switch (result) {
       Ok() => next ?? state._next(done),

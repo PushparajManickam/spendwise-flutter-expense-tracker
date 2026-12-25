@@ -54,6 +54,18 @@ void main() {
     expect((await read(YearMonth(2026, 6))).spending, const Money(999));
   });
 
+  test('C4: paying a credit card is no spending', () async {
+    // The purchase counts once, on the day it was made.
+    await data.add(entry(account: 'card', paise: 3000));
+    await data.add(
+      entry(details: const Transfer('card'), account: 'bank', paise: 8000),
+    );
+    expect((await read()).spending, const Money(3000));
+    expect((await read()).income, Money.zero);
+    // It owed ₹50.00 before the purchase.
+    expect(await data.balances(), {'wallet': 100000, 'bank': -8000, 'card': 0});
+  });
+
   test('W3: the first day counts, and the first day after does not', () async {
     await data.db.customStatement(
       'UPDATE app_settings SET month_start_day = 25',

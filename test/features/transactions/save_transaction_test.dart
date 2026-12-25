@@ -143,7 +143,7 @@ void main() {
     },
   );
 
-  test('the use case and the table agree on the longest note', () async {
+  test('B6: the use case and the table agree on the longest note', () async {
     final note = '🙂' * Limits.noteLength;
     ok(await save(good.copyWith(note: note)));
     expect((await data.transactions.find('new'))!.note, note);

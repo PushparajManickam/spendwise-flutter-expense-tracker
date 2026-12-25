@@ -122,6 +122,19 @@ void main() {
     }
   });
 
+  test('W11: the app has no way to the internet', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    expect(manifest, isNot(contains('android.permission.INTERNET')));
+    final network = RegExp(
+      r'\b(HttpClient|WebSocket|Socket|NetworkImage)\b|Image\.network|package:(http|dio)/',
+    );
+    expect([
+      for (final MapEntry(key: file, value: text) in files.entries)
+        if (network.hasMatch(text)) file,
+    ], isEmpty);
+  });
+
   test('colours and font sizes stand only in the theme', () {
     final raw = RegExp(r'Color\(0x|\bColors\.|fontSize:|fromSeed');
     expect([

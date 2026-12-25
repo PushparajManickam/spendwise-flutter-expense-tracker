@@ -420,7 +420,9 @@ void main() {
     }
   });
 
-  testWidgets('every text comes from the translation file', (tester) async {
+  testWidgets('W12: every text comes from the translation file', (
+    tester,
+  ) async {
     final app = TestApp(tester);
     tester.useScreen(400, 8000);
     await app.start(prepare: prepare);

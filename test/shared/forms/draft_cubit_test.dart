@@ -13,6 +13,7 @@ class _Form extends DraftCubit<String> {
   Completer<Result<void>> answer = Completer();
 
   bool isDamaged = false;
+  bool isBroken = false;
 
   @override
   Future<String?> load() async {
@@ -25,6 +26,7 @@ class _Form extends DraftCubit<String> {
 
   @override
   Future<Result<void>> save(String draft) {
+    if (isBroken) throw StateError('broken');
     if (check(draft).isNotEmpty) {
       return Future.syncValue(Err(InvalidInput(check(draft))));
     }
@@ -103,6 +105,20 @@ void main() {
       ..tryAgain();
     await pumpEventQueue();
     expect(form.state.status, DraftStatus.editing);
+  });
+
+  test('W6: an unexpected error while saving keeps the form usable', () async {
+    final before = FlutterError.onError;
+    final reported = <Object>[];
+    FlutterError.onError = (details) => reported.add(details.exception);
+    addTearDown(() => FlutterError.onError = before);
+    form
+      ..change('a')
+      ..isBroken = true;
+    await form.submit().onError((_, _) {});
+    expect((form.state.status, form.state.draft), (DraftStatus.editing, 'a'));
+    expect(form.state.failure, isA<StorageFailed>());
+    expect(reported, hasLength(1));
   });
 
   test('a form that is closed while saving stays silent', () async {

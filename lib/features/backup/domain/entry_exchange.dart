@@ -51,11 +51,11 @@ final class const EntryExchange(
 
   /// Writes the entries of [dates], or all of them, the oldest first.
   Future<Result<File>> write(DateRange? dates) async {
-    final items = await _transactions.list(
-      TransactionFilter(dates: dates),
-      limit: _all,
-    );
     try {
+      final items = await _transactions.list(
+        TransactionFilter(dates: dates),
+        limit: _all,
+      );
       await _folder.create(recursive: true);
       final name = 'SpendWise-transactions-${CalendarDate.of(_now())}.csv';
       return Ok(
@@ -68,34 +68,37 @@ final class const EntryExchange(
             ? const StorageFull()
             : const StorageFailed(),
       );
+    } on Exception {
+      return const Err(StorageFailed()); // The entries cannot be read.
     }
   }
 
   /// What [file] would add. Changes nothing.
   Future<Result<ImportPreview>> read(File file) async {
-    final String text;
     try {
-      text = utf8.decode(await file.readAsBytes());
+      final text = utf8.decode(await file.readAsBytes());
+      final stored = await _transactions.list(
+        const TransactionFilter(),
+        limit: _all,
+      );
+      final preview = readEntries(
+        text,
+        accounts: [for (final item in await _accounts.balances()) item.account],
+        categories: await _categories.all(),
+        existing: [for (final item in stored) item.transaction],
+        now: _now(),
+        newId: _newId,
+      );
+      return preview == null
+          ? const Err(BadFile(FileProblem.notATable))
+          : Ok(preview);
     } on FormatException {
       return const Err(BadFile(FileProblem.notATable));
     } on FileSystemException {
       return const Err(BadFile(FileProblem.unreachable));
+    } on Exception {
+      return const Err(StorageFailed()); // The entries cannot be read.
     }
-    final stored = await _transactions.list(
-      const TransactionFilter(),
-      limit: _all,
-    );
-    final preview = readEntries(
-      text,
-      accounts: [for (final item in await _accounts.balances()) item.account],
-      categories: await _categories.all(),
-      existing: [for (final item in stored) item.transaction],
-      now: _now(),
-      newId: _newId,
-    );
-    return preview == null
-        ? const Err(BadFile(FileProblem.notATable))
-        : Ok(preview);
   }
 
   /// Adds the chosen lines. A new account or category comes only with a line
