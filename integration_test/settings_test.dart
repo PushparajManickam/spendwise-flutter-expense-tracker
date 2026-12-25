@@ -4,6 +4,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/bootstrap.dart';
 import 'package:spendwise/core/database/open_database.dart';
+import 'package:spendwise/core/services/phone_photo_store.dart';
 
 /// Runs on a phone, with the real file, the real plugin and the background
 /// isolate. The theme is "like the phone" again at the end.
@@ -12,7 +13,11 @@ void main() {
 
   Future<void> start(WidgetTester tester) async {
     late Widget app;
-    await startApp(openDatabase, show: (widget) => app = widget);
+    await startApp(
+      openDatabase,
+      PhonePhotoStore.open,
+      show: (widget) => app = widget,
+    );
     // A new key, so that nothing of the last run stays in memory.
     await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: app));
     await tester.pumpAndSettle();

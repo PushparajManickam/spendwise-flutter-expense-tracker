@@ -97,7 +97,12 @@ void main() {
   });
 
   test('5. each plugin is imported in exactly one file', () {
-    for (final plugin in ['path_provider', 'get_it']) {
+    for (final plugin in [
+      'path_provider',
+      'image_picker',
+      'fl_chart',
+      'get_it',
+    ]) {
       final users = {
         for (final (file, target) in imports)
           if (target.startsWith('package:$plugin/')) file,
@@ -108,7 +113,7 @@ void main() {
   });
 
   test('colours and font sizes stand only in the theme', () {
-    final raw = RegExp(r'Color\(0x|Colors\.|fontSize:|fromSeed');
+    final raw = RegExp(r'Color\(0x|\bColors\.|fontSize:|fromSeed');
     expect([
       for (final MapEntry(key: file, value: text) in files.entries)
         if (!file.startsWith('lib/core/theme/') && raw.hasMatch(text)) file,

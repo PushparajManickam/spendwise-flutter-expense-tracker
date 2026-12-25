@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/core/extensions/build_context.dart';
+import 'package:spendwise/core/helpers/week_start.dart';
 import 'package:spendwise/core/routing/app_router.dart';
 import 'package:spendwise/core/theme/app_theme.dart';
 import 'package:spendwise/features/settings/domain/app_settings.dart';
@@ -32,18 +33,21 @@ class _SpendWiseAppState extends State<SpendWiseApp> {
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => SettingsCubit(widget.settings, widget.firstSettings),
-    child: BlocSelector<SettingsCubit, SettingsState, ThemeChoice>(
-      selector: (state) => state.settings.theme,
-      builder: (context, theme) => MaterialApp.router(
+    child: BlocSelector<SettingsCubit, SettingsState, (ThemeChoice, int)>(
+      selector: (state) => (state.settings.theme, state.settings.weekStartDay),
+      builder: (context, settings) => MaterialApp.router(
         onGenerateTitle: (context) => context.texts.appName,
         theme: lightTheme,
         darkTheme: darkTheme,
-        themeMode: switch (theme) {
+        themeMode: switch (settings.$1) {
           ThemeChoice.system => ThemeMode.system,
           ThemeChoice.light => ThemeMode.light,
           ThemeChoice.dark => ThemeMode.dark,
         },
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+          WeekStart(settings.$2),
+          ...AppLocalizations.localizationsDelegates,
+        ],
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: _router,
       ),

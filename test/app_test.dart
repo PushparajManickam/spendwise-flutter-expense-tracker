@@ -11,12 +11,20 @@ import 'package:spendwise/app.dart';
 import 'package:spendwise/bootstrap.dart';
 import 'package:spendwise/core/database/app_database.dart';
 import 'package:spendwise/core/routing/app_router.dart';
+import 'package:spendwise/core/routing/routes.dart';
 import 'package:spendwise/core/theme/app_theme.dart';
+import 'package:spendwise/features/accounts/domain/account.dart';
 import 'package:spendwise/features/settings/presentation/settings_cubit.dart';
+import 'package:spendwise/features/transactions/domain/transaction.dart';
+import 'package:spendwise/injection.dart';
 import 'package:spendwise/l10n/app_localizations.dart';
+import 'package:spendwise/shared/models/money.dart';
 
+import 'support/app.dart';
 import 'support/database.dart';
+import 'support/entries.dart';
 import 'support/fonts.dart';
+import 'support/photos.dart';
 import 'support/settings.dart';
 import 'support/show.dart';
 
@@ -40,7 +48,12 @@ void main() {
   Future<void> startWith(WidgetTester tester, AppDatabase db) async {
     late Widget app;
     await tester.runAsync(
-      () => startApp(() async => db, show: (widget) => app = widget),
+      () => startApp(
+        () async => db,
+        () async => FakePhotoStore(),
+        show: (widget) => app = widget,
+        now: testNow,
+      ),
     );
     await tester.pumpWidget(app);
   }
@@ -212,6 +225,7 @@ void main() {
       await tester.runAsync(
         () => startApp(
           open,
+          () async => FakePhotoStore(),
           show: (app) {
             shown = app;
             starts++;
@@ -243,6 +257,7 @@ void main() {
       Widget? app;
       await startApp(
         () async => AppDatabase(NativeDatabase(file)),
+        () async => FakePhotoStore(),
         show: (widget) => app = widget,
       );
       expect(app, isA<StartFailedApp>());
@@ -250,36 +265,78 @@ void main() {
     });
   });
 
+  /// One entry of each type, a photo and something archived, with the longest
+  /// names and amounts.
+  Future<void> prepare(TestData data) async {
+    await data.fill();
+    final long = 'An account with quite a long name for once'.substring(0, 40);
+    for (final e in [
+      entry(id: 'x', note: 'A note with some words', photos: ['a.jpg']),
+      entry(details: const Transfer('bank'), paise: 1),
+      entry(details: const Refund('books'), paise: 100, on: '2026-06-02'),
+      entry(details: const Income('pay'), paise: 999999999999),
+    ]) {
+      await data.add(e);
+    }
+    final accounts = [
+      for (final item in await data.accounts.balances()) item.account,
+    ];
+    ok(await data.accounts.save(accounts[1].withArchivedAt(testNow())));
+    ok(
+      await data.accounts.save(
+        Account(
+          id: 'long',
+          name: long,
+          type: AccountType.loan,
+          openingBalance: const Money(-999999999999),
+          createdAt: testNow(),
+        ),
+      ),
+    );
+    await data.db.customStatement(
+      'UPDATE app_settings SET month_start_day = 25',
+    );
+  }
+
   group('W9: every page', () {
-    for (final theme in ['light', 'dark']) {
+    for (final isDark in [false, true]) {
       for (final (width, height, scale) in [
         (320.0, 568.0, 1.0),
         (320.0, 568.0, 2.0),
         (568.0, 320.0, 2.0),
         (900.0, 700.0, 1.0),
       ]) {
-        testWidgets('fits and can be used: $theme, ${width.round()} x '
-            '${height.round()}, text ${(scale * 100).round()}%', (
-          tester,
-        ) async {
+        testWidgets('fits and can be used: ${isDark ? 'dark' : 'light'}, '
+            '${width.round()} x ${height.round()}, '
+            'text ${(scale * 100).round()}%', (tester) async {
+          final app = TestApp(tester);
           tester.useScreen(width, height, textScale: scale);
-          await start(tester, theme: theme);
-          final router = GoRouter.of(
-            tester.element(find.byType(Scaffold).first),
+          await app.start(
+            prepare: (data) async {
+              await prepare(data);
+              if (isDark) {
+                await data.db.customStatement(
+                  "UPDATE app_settings SET theme = 'dark'",
+                );
+              }
+            },
           );
           for (final page in _pages) {
-            router.go(page);
-            await tester.pumpAndSettle();
-            await expectLater(
-              tester,
-              meetsGuideline(androidTapTargetGuideline),
-              reason: page,
-            );
-            await expectLater(
-              tester,
-              meetsGuideline(labeledTapTargetGuideline),
-              reason: page,
-            );
+            tester.useScreen(width, height, textScale: scale);
+            await app.go(page);
+            // Then a screen so high that nothing is hidden or cut off.
+            tester.useScreen(width, 8000, textScale: scale);
+            await app.settle();
+            for (final guideline in [
+              androidTapTargetGuideline,
+              labeledTapTargetGuideline,
+            ]) {
+              await expectLater(
+                tester,
+                meetsGuideline(guideline),
+                reason: page,
+              );
+            }
           }
         });
       }
@@ -287,45 +344,91 @@ void main() {
   });
 
   testWidgets('every text comes from the translation file', (tester) async {
+    final app = TestApp(tester);
+    tester.useScreen(400, 8000);
+    await app.start(prepare: prepare);
+    // What the user typed, and what the app formats, is not translated.
+    final own = await app.read(
+      () async => {
+        for (final item in await app.data.accounts.balances())
+          item.account.name,
+        for (final category in await app.data.categories.all()) category.name,
+        'A note with some words',
+      },
+    );
+    final formatted = RegExp(
+      r'^[−₹\d,.\s]*$|^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$|^\d+ [A-Z][a-z]{2}|'
+      r'^[A-Z][a-z]+ \d{4}$|^Monday$|^Tab \d of \d$',
+    );
+    // The same pages again, in the test language.
     final router = createRouter();
     addTearDown(router.dispose);
-    final settings = FakeSettingsRepository();
     await tester.pumpWidget(
-      BlocProvider(
-        create: (_) => SettingsCubit(settings, defaultSettings),
-        child: MaterialApp.router(
-          routerConfig: router,
-          theme: lightTheme,
-          localizationsDelegates: const [
-            _TestLanguage(),
-            ...AppLocalizations.localizationsDelegates,
-          ],
+      provideDependencies(
+        GetIt.instance,
+        child: BlocProvider(
+          create: (_) =>
+              SettingsCubit(FakeSettingsRepository(), defaultSettings),
+          child: MaterialApp.router(
+            routerConfig: router,
+            theme: lightTheme,
+            localizationsDelegates: const [
+              _TestLanguage(),
+              ...AppLocalizations.localizationsDelegates,
+            ],
+          ),
         ),
       ),
     );
+    bool isFine(String text) => text
+        .split(', ')
+        .every(
+          (part) =>
+              part.startsWith('[') ||
+              own.contains(part) ||
+              formatted.hasMatch(part),
+        );
     for (final page in _pages) {
-      router.go(page);
-      await tester.pumpAndSettle();
-      final texts = tester.widgetList<Text>(find.byType(Text));
+      await app.go(page);
+      final texts = [
+        for (final text in tester.widgetList<Text>(find.byType(Text)))
+          text.data ?? text.textSpan!.toPlainText(),
+        for (final tip in tester.widgetList<Tooltip>(find.byType(Tooltip)))
+          // The back button brings its own text, translated by Flutter.
+          if (tip.message case final message? when message != 'Back') message,
+        for (final semantics in tester.widgetList<Semantics>(
+          find.byType(Semantics),
+        ))
+          ?semantics.properties.label,
+      ];
       expect(texts, isNotEmpty);
-      for (final text in texts) {
-        expect(text.data, matches(r'^\[.*\]$'), reason: page);
-      }
-      for (final tip in tester.widgetList<Tooltip>(find.byType(Tooltip))) {
-        // The back button brings its own text, translated by Flutter.
-        if (tip.message != 'Back') {
-          expect(tip.message, matches(r'^\[.*\]$'), reason: page);
-        }
-      }
+      expect(texts.where((text) => !isFine(text)), isEmpty, reason: page);
     }
   });
 }
 
-const List<String> _pages = [
+final List<String> _pages = [
   Routes.home,
   Routes.transactions,
+  Routes.filteredTransactions(
+    account: 'wallet',
+    category: 'snacks',
+    from: '2026-07-01',
+    until: '2026-08-01',
+  ),
+  Routes.filteredTransactions(category: 'nothing'),
   Routes.accounts,
+  Routes.newTransaction(),
+  Routes.transaction('x'),
+  Routes.account('wallet'),
+  Routes.newAccount,
+  Routes.editAccount('wallet'),
+  Routes.correctBalance('wallet'),
   Routes.settings,
+  Routes.categories,
+  Routes.newCategory(),
+  Routes.editCategory('snacks'),
+  Routes.account('nowhere'),
   '/nowhere',
 ];
 

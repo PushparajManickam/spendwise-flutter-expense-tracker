@@ -20,7 +20,7 @@ class TestData {
   new() : db = memoryDatabase();
 
   final AppDatabase db;
-  late final accounts = DriftAccountRepository(db, testNow);
+  late final accounts = DriftAccountRepository(db, transactions, testNow);
   late final categories = DriftCategoryRepository(db, testNow);
   late final transactions = DriftTransactionRepository(db, testNow);
   late final dashboard = DriftDashboardRepository(
