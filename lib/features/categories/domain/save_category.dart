@@ -31,19 +31,20 @@ final class const SaveCategory(
   final Clock _now,
   final String Function() _newId,
 ) {
+  /// All problems at once.
+  Set<Enum> check(CategoryDraft draft) => {?checkName(draft.name.trim())};
+
   /// [original] is the stored version when a category is edited. Its kind
   /// stays.
   Future<Result<void>> call(CategoryDraft draft, {Category? original}) async {
     if (original?.isBuiltIn ?? false) return const Err(StillInUse());
-    final name = draft.name.trim();
-    if (checkName(name) case final problem?) {
-      return Err(InvalidInput({problem}));
-    }
+    final problems = check(draft);
+    if (problems.isNotEmpty) return Err(InvalidInput(problems));
     return await _repository.save(
       Category(
         id: original?.id ?? _newId(),
         kind: original?.kind ?? draft.kind,
-        name: name,
+        name: draft.name.trim(),
         icon: draft.icon,
         color: draft.color,
         createdAt: original?.createdAt ?? _now(),
