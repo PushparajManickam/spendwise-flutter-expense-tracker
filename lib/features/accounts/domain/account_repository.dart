@@ -9,6 +9,10 @@ abstract interface class AccountRepository {
   /// The same, once.
   Future<List<AccountBalance>> balances();
 
+  /// The account and its newest [limit] entries, and again after every change.
+  /// Null when the account does not exist (any more).
+  Stream<AccountHistory?> watchHistory(String id, {required int limit});
+
   /// Whether an entry uses it. Then it can only be archived.
   Future<bool> isUsed(String id);
 

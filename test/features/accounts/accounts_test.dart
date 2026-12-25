@@ -106,7 +106,7 @@ void main() {
       ('10', true, const Expense(correctionExpenseId), 101000),
     ]) {
       test('to ${owes ? 'a debt of ' : ''}$typed adds one entry', () async {
-        ok(await correct('wallet', amountText: typed, owes: owes));
+        ok(await correct('wallet', (amountText: typed, owes: owes)));
         final added = (await data.transactions.find('fix'))!;
         expect((added.details, added.amount.paise), (details, paise));
         expect(
@@ -117,7 +117,7 @@ void main() {
     }
 
     test('to the same balance adds nothing', () async {
-      ok(await correct('wallet', amountText: '1000', owes: false));
+      ok(await correct('wallet', (amountText: '1000', owes: false)));
       expect(
         await data.transactions.list(const TransactionFilter(), limit: 9),
         isEmpty,
@@ -126,15 +126,15 @@ void main() {
 
     test('a wrong amount is refused', () async {
       expect(
-        await correct('wallet', amountText: '', owes: false),
+        await correct('wallet', (amountText: '', owes: false)),
         failsWith<InvalidInput>(),
       );
     });
 
     test('a difference above the limit of one entry is refused', () async {
-      ok(await correct('bank', amountText: '9999999999.99', owes: true));
+      ok(await correct('bank', (amountText: '9999999999.99', owes: true)));
       expect(
-        await correct('bank', amountText: '9999999999.99', owes: false),
+        await correct('bank', (amountText: '9999999999.99', owes: false)),
         failsWith<InvalidInput>(),
       );
     });

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:spendwise/features/transactions/domain/transaction_repository.dart';
 import 'package:spendwise/shared/models/money.dart';
 
 enum AccountType {
@@ -47,3 +48,10 @@ final class const Account({
 }
 
 typedef AccountBalance = ({Account account, Money balance});
+
+/// An account and its newest entries, read at one moment. So the balance at
+/// the top always belongs to the list below it.
+typedef AccountHistory = ({
+  AccountBalance account,
+  List<AccountHistoryItem> items,
+});

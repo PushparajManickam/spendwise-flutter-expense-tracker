@@ -9,6 +9,9 @@ import 'package:spendwise/shared/models/calendar_date.dart';
 import 'package:spendwise/shared/models/money.dart';
 import 'package:spendwise/shared/models/typed_text.dart';
 
+/// What the user typed as the real balance.
+typedef BalanceDraft = ({String amountText, bool owes});
+
 /// The user types what is really there. The app adds one visible entry for the
 /// difference.
 final class const CorrectBalance(
@@ -17,16 +20,15 @@ final class const CorrectBalance(
   final Clock _now,
   final String Function() _newId,
 ) {
-  Future<Result<void>> call(
-    String accountId, {
-    required String amountText,
-    required bool owes,
-  }) async {
-    final typed = readAmount(amountText);
-    if (typed.problem case final problem?) {
-      return Err(InvalidInput({problem}));
-    }
-    final real = owes ? -typed.money! : typed.money!;
+  Set<Enum> check(BalanceDraft draft) => {
+    ?readAmount(draft.amountText).problem,
+  };
+
+  Future<Result<void>> call(String accountId, BalanceDraft draft) async {
+    final problems = check(draft);
+    if (problems.isNotEmpty) return Err(InvalidInput(problems));
+    final typed = readAmount(draft.amountText).money!;
+    final real = draft.owes ? -typed : typed;
     // Read now, because the balance on the screen can be older.
     final stored = (await _accounts.balances())
         .firstWhere((item) => item.account.id == accountId)

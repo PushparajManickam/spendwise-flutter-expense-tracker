@@ -35,22 +35,30 @@ final class const SaveAccount(
   final Clock _now,
   final String Function() _newId,
 ) {
+  /// An empty amount means that there was nothing at the start.
+  ({Money? money, AmountProblem? problem}) _opening(AccountDraft draft) =>
+      draft.amountText.trim().isEmpty
+      ? (money: Money.zero, problem: null)
+      : readAmount(draft.amountText);
+
+  /// All problems at once.
+  Set<Enum> check(AccountDraft draft) => {
+    ?checkName(draft.name.trim()),
+    ?_opening(draft).problem,
+  };
+
   /// [original] is the stored version when an account is edited.
   Future<Result<void>> call(AccountDraft draft, {Account? original}) async {
-    final name = draft.name.trim();
-    // An empty field means that there was nothing at the start.
-    final amount = draft.amountText.trim().isEmpty
-        ? (money: Money.zero, problem: null)
-        : readAmount(draft.amountText);
-    final problems = <Enum>{?checkName(name), ?amount.problem};
+    final problems = check(draft);
     if (problems.isNotEmpty) return Err(InvalidInput(problems));
 
+    final opening = _opening(draft).money!;
     return await _repository.save(
       Account(
         id: original?.id ?? _newId(),
-        name: name,
+        name: draft.name.trim(),
         type: draft.type,
-        openingBalance: draft.owes ? -amount.money! : amount.money!,
+        openingBalance: draft.owes ? -opening : opening,
         createdAt: original?.createdAt ?? _now(),
         archivedAt: original?.archivedAt,
       ),
