@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/core/extensions/build_context.dart';
 import 'package:spendwise/core/theme/app_sizes.dart';
+import 'package:spendwise/shared/widgets/page_buttons.dart';
 
 /// The navigation around the tabs: at the bottom on a narrow screen, at the
 /// side on a wide one. Every tab keeps its place while another is shown.
@@ -35,6 +36,7 @@ class const AppFrame(final StatefulNavigationShell _tabs, {super.key})
       },
       child: atSide
           ? Scaffold(
+              floatingActionButton: const AddButton(),
               body: Row(
                 children: [
                   NavigationRail(
@@ -56,6 +58,7 @@ class const AppFrame(final StatefulNavigationShell _tabs, {super.key})
               ),
             )
           : Scaffold(
+              floatingActionButton: const AddButton(),
               body: _tabs,
               bottomNavigationBar: NavigationBar(
                 selectedIndex: _tabs.currentIndex,

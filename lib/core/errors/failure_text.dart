@@ -10,4 +10,5 @@ String failureText(Failure failure, AppLocalizations texts) =>
       StillInUse() => texts.failureStillInUse,
       StorageFull() => texts.failureStorageFull,
       StorageFailed() => texts.failureStorageFailed,
+      PhotoFailed() => texts.failurePhoto,
     };

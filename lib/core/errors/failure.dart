@@ -17,3 +17,6 @@ final class const StorageFull() extends Failure;
 
 /// Any other database error.
 final class const StorageFailed() extends Failure;
+
+/// The camera or the gallery did not give a photo.
+final class const PhotoFailed() extends Failure;

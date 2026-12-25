@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/core/extensions/build_context.dart';
 
-/// Asks before something that cannot be undone.
+/// Asks before something that cannot be undone, or that changes a lot.
 ///
 /// Only a tap on [action] means yes. The back button and a tap beside the
 /// question mean no. [action] names what happens, for example
@@ -11,6 +11,7 @@ Future<bool> askBefore(
   required String title,
   required String text,
   required String action,
+  bool isDanger = true,
 }) async {
   final answer = await showDialog<bool>(
     context: context,
@@ -24,10 +25,12 @@ Future<bool> askBefore(
           child: Text(context.texts.cancel),
         ),
         FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: context.scheme.error,
-            foregroundColor: context.scheme.onError,
-          ),
+          style: isDanger
+              ? FilledButton.styleFrom(
+                  backgroundColor: context.scheme.error,
+                  foregroundColor: context.scheme.onError,
+                )
+              : null,
           onPressed: () => Navigator.pop(context, true),
           child: Text(action),
         ),

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/core/theme/app_colors.dart';
 import 'package:spendwise/core/theme/app_theme.dart';
+import 'package:spendwise/core/theme/category_colors.dart';
 
 /// How much two colours differ in brightness, from 1 (not at all) to 21
 /// (black and white). The formula comes from the WCAG standard.
@@ -59,6 +60,22 @@ void main() {
         test('$use can be read', () {
           expect(_contrast(color, background), greaterThanOrEqualTo(4.5));
         });
+      }
+    });
+  }
+
+  for (final MapEntry(key: name, value: (light, dark))
+      in categoryColors.entries) {
+    test('D4: the category colour $name can be seen in both themes', () {
+      for (final (color, scheme) in [
+        (light, lightTheme.colorScheme),
+        (dark, darkTheme.colorScheme),
+      ]) {
+        // Also the contrast of the icon, which has the colour of the sheet.
+        expect(
+          _contrast(color, scheme.surfaceContainerLowest),
+          greaterThanOrEqualTo(4.5),
+        );
       }
     });
   }
