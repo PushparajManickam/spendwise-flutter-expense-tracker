@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The same colours as in lib/core/theme/app_colors.dart. -->
+    <color name="ink">#1C2148</color>
+    <color name="page">#F1F5EC</color>
+</resources>
