@@ -10,7 +10,7 @@ Last updated: 25 December 2026
 | 4. Core features | **Finished.** Not yet run on a phone |
 | 5. Advanced features | **Finished.** Not yet run on a phone |
 | 6. Production readiness | **Finished**, except what needs a phone or the owner's signing key |
-| 7. GitHub | The repository exists. The final checks are still to do |
+| 7. GitHub | **Finished.** Version 0.1.0. A test on a phone is still open |
 
 SpendWise is inspired by an existing money app, called "the reference app" here. The research about it is private and not part of this repository.
 
@@ -23,7 +23,7 @@ SpendWise is inspired by an existing money app, called "the reference app" here.
 | 3 | Is the name "SpendWise" free? Which application ID? The ID cannot change after publishing. For now it is `io.github.pushparajmanickam.spendwise` | The first release | Project owner |
 | 4 | REA is not tested on Windows | Only if it is to be used there | Both |
 | 5 | The signature on REA's npm build record is not verified, because a server is blocked in the cloud environment used so far | Before connecting REA to an AI agent | Project owner |
-| 7 | Nothing has run on a phone. The app ran on Linux, and the Android file was built and inspected | **Best before Milestone 7 ends.** The camera, the gallery, TalkBack, real notifications, fingerprint and face, the list of recent apps, the "Save as" and "Open" dialogs, and the [speed limits](architecture/requirements.md#speed-limits). The [list](architecture/testing-plan.md#what-these-tests-cannot-show) has all points | Project owner |
+| 7 | Nothing has run on a phone. The app ran on Linux, and the Android file was built and inspected | **Before anybody relies on the app.** The camera, the gallery, TalkBack, real notifications, fingerprint and face, the list of recent apps, the "Save as" and "Open" dialogs, and the [speed limits](architecture/requirements.md#speed-limits). The [list](architecture/testing-plan.md#what-these-tests-cannot-show) has all points | Project owner |
 | 8 | The release file is signed with the debug key. The build is ready for a real key, but only the owner should create and keep it ([how](release.md#the-key)) | The first release in a store | Project owner |
 | 9 | No iOS build yet. It needs a Mac | An iOS release | Project owner |
 | 10 | Android may close the app while the camera is open, if memory is short. Then the photo and the unsaved form are lost. Saved entries are safe. Not solved in Milestone 6, because it cannot be tested without a phone | After the first run on a phone | Both |
@@ -79,6 +79,32 @@ flutter doctor -v
 | 29 | No cloud button | There is no server. A button that does nothing would be a lie ([plan](architecture/security-and-backup.md#later-cloud-backup-and-sync)) |
 
 More decisions with their price are in the [architecture](architecture/architecture.md#decisions).
+
+## Milestone 7: GitHub
+
+| Task | Status | Where |
+|---|---|---|
+| Compare every requirement with the tests | Done. Eight had no test with their number. Four of them were covered under another name, and four got a new or renamed test: a credit card payment (C4), the length of a note (B6), a changed target (H2), no way to the internet (W11) | `test/` |
+| Review of the code | Done for calculations, database, backup, app lock, forms and notifications. The other pages were reviewed in their own milestone | |
+| README, roadmap, new pictures | Done | [README](../README.md) |
+| Guide for contributions, MIT licence | Done | [Guide](../CONTRIBUTING.md), [licence](../LICENSE) |
+| Repository | Every milestone was pushed to `main`. The tag `v0.1.0` marks this version | |
+| Fix what appears on a phone | **Open.** No result known (issue 7) | |
+
+The review found two mistakes. Both are fixed and have a test that failed before:
+
+- After an unexpected error while saving, a form kept "Save" switched off forever.
+- If the database could not be read, export and import looked busy forever, and the app kept its copy of the chosen file.
+
+### Checks run
+
+| Check | Result |
+|---|---|
+| `flutter analyze` | No findings |
+| `flutter test`, from a fresh copy of the repository | 571 tests passed. The three integration tests passed on Linux too, without a network |
+| Release file for Android | Built from this version. No internet permission |
+| Links, tables, private data and secrets in the repository | Nothing broken, nothing found |
+| On a phone | **Not run** |
 
 ## Milestone 6: production readiness
 
@@ -275,9 +301,6 @@ Files created: the 11 private research documents, `docs/rea-usage.md` and this f
 | Diagrams | 7 drawn in a browser, none broken |
 | Private data and secrets | None found |
 
-## Next: Milestone 7, GitHub
+## Next
 
-- Try the app on a phone and fix what appears.
-- Read the whole code once more, and check every requirement against the app.
-- README with new screenshots, a guide for contributions, the licence and a roadmap.
-- Final checks, and the first version tag.
+All seven milestones are done. What comes now is in the [roadmap](../README.md#roadmap). The first step is the test on a phone.
