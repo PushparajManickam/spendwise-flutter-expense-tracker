@@ -53,7 +53,7 @@ abstract interface class TransactionRepository {
   });
 
   /// The newest [limit] entries of an account, with the balance after each.
-  Stream<List<AccountHistoryItem>> watchHistory(
+  Future<List<AccountHistoryItem>> history(
     String accountId, {
     required int limit,
   });

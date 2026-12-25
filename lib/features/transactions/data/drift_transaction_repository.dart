@@ -55,7 +55,7 @@ final class const DriftTransactionRepository(
   }) => _items(filter, limit).get();
 
   @override
-  Stream<List<AccountHistoryItem>> watchHistory(
+  Future<List<AccountHistoryItem>> history(
     String accountId, {
     required int limit,
   }) => _db
@@ -73,7 +73,7 @@ final class const DriftTransactionRepository(
           balanceAfter: Money(row.balanceMinor!),
         ),
       )
-      .watch();
+      .get();
 
   @override
   Future<Transaction?> find(String id) => _db.transaction(() async {

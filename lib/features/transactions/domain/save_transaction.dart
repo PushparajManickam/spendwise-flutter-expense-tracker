@@ -105,16 +105,14 @@ final class const SaveTransaction(
   final Clock _now,
   final String Function() _newId,
 ) {
-  /// [original] is the stored version when an entry is edited.
-  Future<Result<void>> call(
-    TransactionDraft draft, {
-    Transaction? original,
-  }) async {
+  /// All problems at once. [original] is the stored version when an entry is
+  /// edited.
+  Set<Enum> check(TransactionDraft draft, {Transaction? original}) {
     final (:money, :problem) = readAmount(draft.amountText);
     final isTransfer = draft.type == TransactionType.transfer;
     final today = CalendarDate.of(_now());
     final note = draft.note.trim();
-    final problems = <Enum>{
+    return {
       ?problem,
       if (money == Money.zero) TransactionProblem.amountZero,
       if (draft.accountId == null) TransactionProblem.accountMissing,
@@ -133,16 +131,23 @@ final class const SaveTransaction(
         TransactionProblem.dateTooOld,
       if (note.runes.length > Limits.noteLength) TransactionProblem.noteTooLong,
     };
+  }
+
+  Future<Result<void>> call(
+    TransactionDraft draft, {
+    Transaction? original,
+  }) async {
+    final problems = check(draft, original: original);
     if (problems.isNotEmpty) return Err(InvalidInput(problems));
 
     return await _repository.save(
       Transaction(
         id: original?.id ?? _newId(),
         createdAt: original?.createdAt ?? _now(),
-        amount: money!,
+        amount: readAmount(draft.amountText).money!,
         date: draft.date,
         accountId: draft.accountId!,
-        note: note,
+        note: draft.note.trim(),
         photos: draft.photos,
         details: switch (draft.type) {
           TransactionType.income => Income(draft.categoryId!),

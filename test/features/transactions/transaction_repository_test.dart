@@ -210,8 +210,7 @@ void main() {
       String account,
       int limit,
     ) async => [
-      for (final h
-          in await data.transactions.watchHistory(account, limit: limit).first)
+      for (final h in await data.transactions.history(account, limit: limit))
         (h.item.transaction.id, h.change.paise, h.balanceAfter.paise),
     ];
     expect(await history('wallet', 50), [
